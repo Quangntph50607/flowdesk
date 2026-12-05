@@ -3,14 +3,14 @@
     :visible="visible"
     header="Tạo nhóm mới"
     modal
-    style="width: 460px"
+    class="w-[min(460px,calc(100vw-32px))]"
     @update:visible="$emit('update:visible', $event)"
   >
     <div class="flex flex-col gap-4 pt-2">
       <div class="flex justify-center">
         <button
           type="button"
-          class="relative w-24 h-24 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-2xl overflow-visible shrink-0 transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-300"
+          class="relative w-24 h-24 rounded-full bg-fd-sage-200 text-fd-primary flex items-center justify-center font-serif font-semibold text-3xl overflow-visible shrink-0 transition-shadow hover:shadow-fd-md focus:outline-none focus:ring-2 focus:ring-fd-primary"
           :disabled="uploadingGroupAvatar"
           @click="avatarInputRef?.click()"
         >
@@ -22,12 +22,11 @@
           />
           <span v-else>{{ groupName.trim().charAt(0).toUpperCase() || "N" }}</span>
           <span
-            class="absolute right-0 bottom-0 w-8 h-8 rounded-full bg-slate-900 text-white border-2 border-white flex items-center justify-center shadow-sm"
+            class="absolute right-0 bottom-0 w-8 h-8 rounded-full bg-fd-primary text-fd-on-primary border-2 border-fd-surface flex items-center justify-center shadow-sm"
           >
             <i
-              class="pi"
+              class="pi text-13"
               :class="uploadingGroupAvatar ? 'pi-spin pi-spinner' : 'pi-camera'"
-              style="font-size: 13px"
             />
           </span>
         </button>
@@ -41,25 +40,24 @@
       </div>
       <!-- Tên nhóm -->
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium" style="color: #374151">
+        <label class="fd-label">
           Tên nhóm <span class="text-red-500">*</span>
         </label>
         <InputText
           v-model="groupName"
-          placeholder="Nhập tên nhóm..."
-          class="w-full"
+          placeholder="Nhập tên nhóm…"
+          fluid
           autofocus
         />
       </div>
 
       <!-- Tìm thành viên -->
       <div class="flex flex-col gap-2">
-        <label class="text-sm font-medium" style="color: #374151"
-          >Thêm thành viên</label
+        <label class="fd-label">Thêm thành viên</label
         >
         <InputText
           v-model="search"
-          placeholder="Tìm tên hoặc email..."
+          placeholder="Tìm tên hoặc email…"
           class="w-full"
         />
 
@@ -68,30 +66,22 @@
           <div
             v-for="m in selected"
             :key="m.userId"
-            class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
-            style="background: #0f172a; color: #ffffff"
+            class="flex items-center gap-1.5 h-7 pl-3 pr-1.5 rounded-full text-xs font-medium bg-fd-primary-soft text-fd-primary"
           >
             <span>{{ m.fullName }}</span>
-            <i
-              class="pi pi-times cursor-pointer"
-              style="font-size: 10px; opacity: 0.7"
-              @click="toggleMember(m)"
-            />
+            <button type="button" class="w-5 h-5 inline-flex items-center justify-center rounded-full border-0 bg-transparent cursor-pointer text-fd-primary hover:bg-fd-surface" :aria-label="`Bỏ chọn ${m.fullName}`" @click="toggleMember(m)"><i class="pi pi-times text-[10px]" /></button>
           </div>
         </div>
 
         <!-- Member list -->
         <div
-          class="flex flex-col gap-0.5 overflow-y-auto"
-          style="max-height: 240px"
+          class="flex flex-col gap-0.5 overflow-y-auto max-h-[240px]"
         >
           <div
             v-for="m in filteredMembers"
             :key="m.userId"
-            class="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer"
-            :style="{
-              background: isSelected(m.userId) ? '#f1f5f9' : 'transparent',
-            }"
+            class="flex items-center gap-3 px-3 py-2 rounded-fd-md cursor-pointer"
+            :class="isSelected(m.userId) ? 'bg-fd-primary-soft/60' : 'hover:bg-fd-subtle'"
             @click="toggleMember(m)"
           >
             <Checkbox
@@ -101,14 +91,7 @@
               @change="toggleMember(m)"
             />
             <div
-              class="flex items-center justify-center rounded-full font-semibold shrink-0"
-              style="
-                width: 32px;
-                height: 32px;
-                background: #e2e8f0;
-                color: #475569;
-                font-size: 12px;
-              "
+              class="fd-avatar !w-8 !h-8 !text-xs"
             >
               <img
                 v-if="m.avatarUrl"
@@ -119,10 +102,10 @@
               <span v-else>{{ m.fullName?.charAt(0).toUpperCase() }}</span>
             </div>
             <div class="min-w-0">
-              <p class="text-sm font-medium truncate" style="color: #0f172a">
+              <p class="text-sm font-medium truncate text-fd-ink">
                 {{ m.fullName }}
               </p>
-              <p class="text-xs truncate" style="color: #94a3b8">
+              <p class="text-xs truncate text-fd-muted">
                 {{ m.email }}
               </p>
             </div>
@@ -130,8 +113,7 @@
 
           <div
             v-if="filteredMembers.length === 0"
-            class="py-6 text-center text-sm"
-            style="color: #94a3b8"
+            class="py-6 text-center text-sm text-fd-muted"
           >
             {{
               search ? "Không tìm thấy thành viên" : "Không có thành viên nào"

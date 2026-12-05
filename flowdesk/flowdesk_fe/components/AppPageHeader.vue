@@ -1,23 +1,29 @@
 <template>
-  <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
-    <div class="flex items-start gap-3">
-      <Button
+  <header
+    class="flex flex-col gap-4 mb-8 md:flex-row md:items-end md:justify-between"
+  >
+    <div class="flex items-start gap-3 min-w-0">
+      <button
         v-if="back"
-        icon="pi pi-arrow-left"
-        text
-        rounded
-        severity="secondary"
-        class="mt-1"
+        type="button"
+        class="fd-icon-btn fd-icon-btn--outlined mt-1"
+        aria-label="Quay lại"
         @click="$router.back()"
-      />
-      <div>
+      >
+        <i class="pi pi-arrow-left" />
+      </button>
+      <div class="min-w-0">
         <span v-if="breadcrumb" class="fd-breadcrumb">{{ breadcrumb }}</span>
-        <h1 class="fd-page-title" :class="breadcrumb ? 'mt-1' : ''">{{ title }}</h1>
+        <h1 class="fd-page-title" :class="breadcrumb ? 'mt-1.5' : ''">
+          {{ title }}
+        </h1>
         <p v-if="subtitle" class="fd-page-subtitle">{{ subtitle }}</p>
       </div>
     </div>
-    <slot />
-  </div>
+    <div v-if="$slots.default" class="flex flex-wrap items-center gap-2 shrink-0">
+      <slot />
+    </div>
+  </header>
 </template>
 
 <script setup lang="ts">

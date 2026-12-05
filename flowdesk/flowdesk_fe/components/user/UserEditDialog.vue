@@ -3,7 +3,7 @@
     :visible="visible"
     header="Cập nhật người dùng"
     modal
-    style="width: 560px"
+    class="w-[min(560px,calc(100vw-32px))]"
     @update:visible="$emit('update:visible', $event)"
   >
     <div class="flex flex-col gap-4 pt-2">
@@ -47,7 +47,7 @@
           <Button
             v-if="form.avatarUrl"
             label="Xóa ảnh"
-            icon="fa-solid fa-trash"
+            icon="pi pi-trash"
             text
             size="small"
             severity="secondary"
@@ -57,20 +57,20 @@
         </div>
       </div>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium">Họ và tên</label>
+        <label class="fd-label">Họ và tên</label>
         <InputText v-model="form.fullName" fluid />
       </div>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium">Email</label>
+        <label class="fd-label">Email</label>
         <InputText v-model="form.email" disabled fluid />
       </div>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium">Số điện thoại</label>
+          <label class="fd-label">Số điện thoại</label>
           <InputText v-model="form.phone" fluid />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium">Ngày sinh</label>
+          <label class="fd-label">Ngày sinh</label>
           <DatePicker
             v-model="form.dateOfBirth"
             dateFormat="dd/mm/yy"
@@ -83,7 +83,7 @@
         </div>
       </div>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium">Địa chỉ</label>
+        <label class="fd-label">Địa chỉ</label>
         <InputText v-model="form.address" fluid />
       </div>
     </div>
@@ -92,13 +92,11 @@
         label="Hủy"
         severity="secondary"
         text
-        class="!px-5 !text-sm"
         @click="$emit('update:visible', false)"
       />
       <Button
         label="Cập nhật"
         :loading="loading"
-        class="!px-5 !text-sm"
         @click="handleSubmit"
       />
     </template>

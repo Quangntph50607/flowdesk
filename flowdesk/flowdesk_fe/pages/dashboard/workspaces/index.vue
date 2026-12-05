@@ -1,56 +1,101 @@
 <template>
   <div class="fd-page">
     <AppPageHeader
-      title="Workspaces"
-      subtitle="Quản lý các workspace trong hệ thống"
-      breadcrumb="Management"
+      title="Workspace"
+      subtitle="Quản lý các workspace tổng và chi nhánh trực thuộc"
+      breadcrumb="Quản lý"
     >
       <Button
         v-if="authStore.isSuperAdmin"
-        label="Tạo Workspace"
+        label="Tạo workspace"
         icon="pi pi-plus"
-        class="!px-5 !text-sm"
         @click="openCreate"
       />
     </AppPageHeader>
 
-    <!-- Table -->
-    <Card>
-      <template #header>
-        <div class="px-5 pt-4 pb-0">
+    <section class="fd-card">
+      <div
+        v-if="authStore.isSuperAdmin"
+        class="flex flex-col gap-3 px-5 py-4 border-b border-fd-border sm:flex-row sm:items-center"
+      >
+        <IconField class="w-full sm:w-80">
+          <InputIcon class="pi pi-search" />
           <InputText
-            v-if="authStore.isSuperAdmin"
             v-model="search"
-            placeholder="Tìm theo tên workspace..."
-            class="w-full md:w-80"
-          >
-            <template #prefix>
-              <i class="pi pi-search" />
-            </template>
-          </InputText>
-        </div>
-      </template>
-      <template #content>
+            placeholder="Tìm theo tên workspace…"
+            aria-label="Tìm theo tên workspace"
+            fluid
+          />
+        </IconField>
+        <span class="text-13 text-fd-muted sm:ml-auto fd-num">
+          {{ workspaces.length }} workspace
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
         <DataTable
           :value="workspaces"
           :loading="loading"
           paginator
           :rows="10"
-          striped-rows
           data-key="id"
+          row-hover
+          table-style="min-width: 640px"
         >
-          <Column field="name" header="Tên" sortable />
-          <Column field="description" header="Mô tả" />
-          <Column field="ownerName" header="Chủ sở hữu" />
-          <Column header="Hành động" style="width: 120px">
+          <Column field="name" header="Workspace" sortable>
             <template #body="{ data }">
-              <div class="flex gap-1">
+              <NuxtLink
+                :to="`/dashboard/workspaces/${data.id}`"
+                class="flex items-center gap-3 no-underline group"
+              >
+                <span
+                  class="flex items-center justify-center w-9 h-9 rounded-fd-md bg-fd-sage-200/60 text-fd-primary font-serif text-base font-semibold shrink-0"
+                  aria-hidden="true"
+                  >{{ data.name?.charAt(0)?.toUpperCase() }}</span
+                >
+                <span class="min-w-0">
+                  <span
+                    class="block font-medium text-fd-ink group-hover:text-fd-primary transition-colors duration-fast"
+                    >{{ data.name }}</span
+                  >
+                  <span v-if="data.slug" class="block text-xs text-fd-muted"
+                    >/{{ data.slug }}</span
+                  >
+                </span>
+              </NuxtLink>
+            </template>
+          </Column>
+          <Column field="description" header="Mô tả">
+            <template #body="{ data }">
+              <span class="text-fd-ink-2 line-clamp-2">{{
+                data.description || "—"
+              }}</span>
+            </template>
+          </Column>
+          <Column field="ownerName" header="Chủ sở hữu">
+            <template #body="{ data }">
+              <span class="flex items-center gap-2">
+                <span class="fd-avatar fd-avatar--sm">{{
+                  data.ownerName?.charAt(0)?.toUpperCase() || "?"
+                }}</span>
+                <span class="text-fd-ink-2">{{ data.ownerName || "—" }}</span>
+                <AppRoleBadge
+                  v-if="data.roleCode"
+                  :code="data.roleCode"
+                  class="ml-1"
+                />
+              </span>
+            </template>
+          </Column>
+          <Column header="" style="width: 132px">
+            <template #body="{ data }">
+              <div class="fd-row-actions flex justify-end gap-1">
                 <Button
-                  icon="pi pi-eye"
+                  icon="pi pi-arrow-right"
                   text
                   rounded
-                  size="small"
-                  severity="info"
+                  severity="secondary"
+                  aria-label="Xem chi tiết"
                   v-tooltip.top="'Xem chi tiết'"
                   @click="navigateTo(`/dashboard/workspaces/${data.id}`)"
                 />
@@ -59,8 +104,8 @@
                     icon="pi pi-pencil"
                     text
                     rounded
-                    size="small"
-                    severity="warn"
+                    severity="secondary"
+                    aria-label="Chỉnh sửa"
                     v-tooltip.top="'Chỉnh sửa'"
                     @click="openEdit(data)"
                   />
@@ -68,9 +113,9 @@
                     icon="pi pi-trash"
                     text
                     rounded
-                    size="small"
                     severity="danger"
-                    v-tooltip.top="'Xóa'"
+                    aria-label="Xoá"
+                    v-tooltip.top="'Xoá'"
                     @click="confirmDelete(data)"
                   />
                 </template>
@@ -78,14 +123,26 @@
             </template>
           </Column>
           <template #empty>
-            <div class="text-center py-10 text-surface-400">
-              <i class="pi pi-briefcase text-4xl mb-3 block" />
-              Chưa có workspace nào
-            </div>
+            <AppEmptyState
+              icon="pi pi-briefcase"
+              message="Chưa có workspace nào"
+              :description="
+                authStore.isSuperAdmin
+                  ? 'Tạo workspace đầu tiên để bắt đầu quản lý chi nhánh và thành viên.'
+                  : 'Bạn chưa thuộc workspace nào. Hãy liên hệ quản trị viên.'
+              "
+            >
+              <Button
+                v-if="authStore.isSuperAdmin"
+                label="Tạo workspace"
+                icon="pi pi-plus"
+                @click="openCreate"
+              />
+            </AppEmptyState>
           </template>
         </DataTable>
-      </template>
-    </Card>
+      </div>
+    </section>
 
     <WorkspaceFormDialog
       v-if="authStore.isSuperAdmin"

@@ -1,51 +1,46 @@
 <template>
-  <div class="chat-page-root">
+  <div class="chat-page-root h-full">
     <!-- ── LOADING ─────────────────────────────────────────────── -->
     <div
       v-if="loading"
-      class="flex items-center justify-center"
-      style="height: calc(100vh - 24px); color: #94a3b8"
+      class="flex flex-col items-center justify-center gap-3 h-full text-fd-muted"
+      role="status"
     >
-      <ProgressSpinner style="width: 32px; height: 32px" />
+      <ProgressSpinner class="!w-8 !h-8" stroke-width="3" />
+      <span class="text-13">Đang tải cuộc trò chuyện…</span>
     </div>
 
     <!-- ── MAIN CHAT ────────────────────────────────────────────── -->
     <div
       v-else-if="resolvedWorkspaceId"
-      class="flex overflow-hidden"
-      style="height: calc(100vh - 24px)"
+      class="relative flex h-full overflow-hidden bg-fd-surface"
     >
       <!-- LEFT: Conversation list -->
-      <div
-        class="shrink-0 border-r"
-        style="width: 300px; border-color: #f1f5f9"
+      <aside
+        class="shrink-0 flex-col w-full md:w-[320px] border-r border-fd-border bg-fd-surface"
+        :class="mobilePane === 'list' || !chatStore.activeRoomId ? 'flex' : 'hidden md:flex'"
+        aria-label="Danh sách cuộc trò chuyện"
       >
-        <!-- Workspace switcher header (chỉ hiện nếu có > 1 workspace) -->
-        <div
+        <!-- Workspace switcher (chỉ hiện nếu có > 1 workspace) -->
+        <button
           v-if="availableWorkspaces.length > 1"
-          class="flex cursor-pointer items-center gap-2 border-b border-slate-100 bg-white px-3 py-2.5 hover:bg-slate-100"
-          style="border-bottom: 1px solid #f1f5f9; background: #fff"
+          type="button"
+          class="flex items-center gap-2.5 w-full px-4 h-12 shrink-0 border-0 border-b border-fd-border bg-fd-surface text-left cursor-pointer hover:bg-fd-subtle transition-colors duration-fast"
           aria-haspopup="true"
           aria-controls="ws_switch_menu"
           @click="toggleWsSwitchMenu"
         >
-          <div
-            class="flex items-center justify-center rounded-lg shrink-0 font-bold text-xs"
-            style="width: 26px; height: 26px; background: #0f172a; color: #fff"
+          <span
+            class="flex items-center justify-center w-7 h-7 rounded-fd-sm shrink-0 bg-fd-primary text-fd-on-primary font-serif text-13 font-semibold"
+            aria-hidden="true"
           >
             {{ activeWorkspaceName?.charAt(0).toUpperCase() }}
-          </div>
-          <span
-            class="text-xs font-medium truncate flex-1"
-            style="color: #0f172a"
-          >
+          </span>
+          <span class="text-13 font-semibold text-fd-ink truncate flex-1">
             {{ activeWorkspaceName }}
           </span>
-          <i
-            class="pi pi-chevron-down"
-            style="color: #94a3b8; font-size: 10px; transition: transform 0.2s"
-          />
-        </div>
+          <i class="pi pi-chevron-down text-[10px] text-fd-muted" aria-hidden="true" />
+        </button>
 
         <!-- Workspace switch dropdown -->
         <Menu
@@ -53,89 +48,83 @@
           id="ws_switch_menu"
           :model="wsSwitchMenuItems"
           :popup="true"
-          style="min-width: 250px"
+          class="min-w-[260px]"
         >
           <template #item="{ item }">
             <div
-              class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-slate-100"
-              :class="{ 'bg-slate-50': item.active }"
+              class="flex cursor-pointer items-center gap-3 rounded-fd-sm px-3 py-2 transition-colors duration-fast hover:bg-fd-subtle"
+              :class="{ 'bg-fd-primary-soft/60': item.active }"
               @click="item.command"
             >
-              <div
-                class="flex items-center justify-center rounded-lg shrink-0 font-bold text-xs"
-                style="
-                  width: 30px;
-                  height: 30px;
-                  background: #0f172a;
-                  color: #fff;
-                "
+              <span
+                class="flex items-center justify-center w-8 h-8 rounded-fd-sm shrink-0 bg-fd-primary text-fd-on-primary font-serif text-sm font-semibold"
+                aria-hidden="true"
               >
                 {{ item.label?.charAt(0).toUpperCase() }}
-              </div>
+              </span>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium truncate" style="color: #0f172a">
+                <p class="text-sm font-medium truncate text-fd-ink">
                   {{ item.label }}
                 </p>
-                <p class="text-xs" style="color: #94a3b8">
-                  {{ item.roleCode }}
-                </p>
+                <AppRoleBadge :code="item.roleCode" class="mt-0.5 !h-5 !text-[11px]" />
               </div>
               <i
                 v-if="item.active"
-                class="pi pi-check"
-                style="color: #0f172a; font-size: 11px"
+                class="pi pi-check text-xs text-fd-primary"
+                aria-label="Đang chọn"
               />
             </div>
           </template>
         </Menu>
 
-        <ChatRoomList
-          :rooms="chatStore.rooms"
-          :searching="searchingRooms"
-          :online-emails="onlineEmails"
-          :has-more="chatStore.hasMoreRooms && !roomSearchKeyword"
-          :loading-more="loadingMoreRooms"
-          @load-more="loadMoreRooms"
-          @select-room="openRoom"
-          @open-new-direct="showNewDirect = true"
-          @open-create-group="showCreateGroup = true"
-          @toggle-pin="handleTogglePin"
-          @toggle-mute="handleToggleMute"
-          @search="handleSearchRooms"
-        />
-      </div>
+        <div class="flex-1 min-h-0">
+          <ChatRoomList
+            :rooms="chatStore.rooms"
+            :searching="searchingRooms"
+            :online-emails="onlineEmails"
+            :has-more="chatStore.hasMoreRooms && !roomSearchKeyword"
+            :loading-more="loadingMoreRooms"
+            @load-more="loadMoreRooms"
+            @select-room="openRoom"
+            @open-new-direct="showNewDirect = true"
+            @open-create-group="showCreateGroup = true"
+            @toggle-pin="handleTogglePin"
+            @toggle-mute="handleToggleMute"
+            @search="handleSearchRooms"
+          />
+        </div>
+      </aside>
 
-      <!-- RIGHT: Chat window + inline info panel -->
-      <div class="flex-1 flex overflow-hidden">
-        <!-- Chat window -->
-        <div class="flex-1 overflow-hidden">
+      <!-- CENTER + RIGHT -->
+      <div
+        class="flex-1 min-w-0 overflow-hidden"
+        :class="mobilePane === 'chat' && chatStore.activeRoomId ? 'flex' : 'hidden md:flex'"
+      >
+        <div class="flex-1 min-w-0 overflow-hidden">
           <div
             v-if="!chatStore.activeRoomId"
-            class="flex flex-col items-center justify-center h-full gap-2"
-            style="background: #f8fafc; color: #94a3b8"
+            class="flex items-center justify-center h-full bg-fd-bg"
           >
-            <div
-              style="
-                width: 64px;
-                height: 64px;
-                border-radius: 50%;
-                background: #e2e8f0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              "
+            <AppEmptyState
+              icon="pi pi-comments"
+              message="Chọn một cuộc trò chuyện"
+              description="Chọn từ danh sách bên trái hoặc bắt đầu cuộc trò chuyện mới."
             >
-              <i
-                class="pi pi-comments"
-                style="font-size: 28px; color: #94a3b8"
-              />
-            </div>
-            <p class="text-sm font-semibold mt-2" style="color: #475569">
-              Chọn một cuộc trò chuyện
-            </p>
-            <p class="text-xs" style="color: #94a3b8">
-              hoặc bắt đầu cuộc trò chuyện mới
-            </p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <Button
+                  label="Nhắn tin trực tiếp"
+                  icon="pi pi-user"
+                  severity="secondary"
+                  outlined
+                  @click="showNewDirect = true"
+                />
+                <Button
+                  label="Tạo nhóm"
+                  icon="pi pi-users"
+                  @click="showCreateGroup = true"
+                />
+              </div>
+            </AppEmptyState>
           </div>
 
           <ChatWindow
@@ -161,37 +150,50 @@
             @search-messages="handleSearchMessages"
             @jump-to-search-result="handleJumpToSearchResult"
             @typing="handleTyping"
-          />
+          >
+            <template #leading>
+              <button
+                type="button"
+                class="fd-icon-btn md:hidden -ml-2"
+                aria-label="Quay lại danh sách"
+                @click="mobilePane = 'list'"
+              >
+                <i class="pi pi-arrow-left" />
+              </button>
+            </template>
+          </ChatWindow>
         </div>
 
-        <!-- Inline info panel -->
+        <!-- Info panel: inline ở desktop, phủ lên ở màn nhỏ -->
         <Transition
-          enter-active-class="overflow-hidden transition-all duration-200 ease-in"
-          leave-active-class="overflow-hidden transition-all duration-200 ease-in"
-          enter-from-class="w-0 opacity-0"
-          leave-to-class="w-0 opacity-0"
-          enter-to-class="w-[260px] opacity-100"
-          leave-from-class="w-[260px] opacity-100"
+          enter-active-class="transition-all duration-base ease-fd"
+          leave-active-class="transition-all duration-base ease-fd"
+          enter-from-class="translate-x-4 opacity-0"
+          leave-to-class="translate-x-4 opacity-0"
         >
-          <ChatGroupInfoPanel
+          <div
             v-if="showGroupInfo && chatStore.activeRoom"
-            :room="chatStore.activeRoom"
-            :members="groupMembers"
-            :member-count="groupMemberCount"
-            :shared-media="groupSharedMedia"
-            :shared-links="groupSharedLinks"
-            :shared-docs="groupSharedDocs"
-            :current-user-id="currentUserId"
-            :leaving="leavingRoom"
-            :updating-avatar="updatingGroupAvatar"
-            @rename="handleRenameGroup"
-            @remove-member="handleRemoveMember"
-            @open-add-member="openAddMemberDialog"
-            @update-avatar="handleUpdateGroupAvatar"
-            @leave-room="handleLeaveRoom"
-            @delete-room="handleDeleteRoom"
-            @toggle-mute="handleToggleMute"
-          />
+            class="absolute inset-y-0 right-0 z-20 w-full sm:w-[320px] shadow-fd-lg lg:static lg:shadow-none lg:w-[300px]"
+          >
+            <ChatGroupInfoPanel
+              :room="chatStore.activeRoom"
+              :members="groupMembers"
+              :member-count="groupMemberCount"
+              :shared-media="groupSharedMedia"
+              :shared-links="groupSharedLinks"
+              :shared-docs="groupSharedDocs"
+              :current-user-id="currentUserId"
+              :leaving="leavingRoom"
+              :updating-avatar="updatingGroupAvatar"
+              @rename="handleRenameGroup"
+              @remove-member="handleRemoveMember"
+              @open-add-member="openAddMemberDialog"
+              @update-avatar="handleUpdateGroupAvatar"
+              @leave-room="handleLeaveRoom"
+              @delete-room="handleDeleteRoom"
+              @toggle-mute="handleToggleMute"
+            />
+          </div>
         </Transition>
       </div>
     </div>
@@ -1261,4 +1263,13 @@ onUnmounted(() => {
   typingTimers.forEach((t) => clearTimeout(t));
   typingTimers.clear();
 });
+
+// ── Giao diện mobile: hiển thị danh sách hoặc cửa sổ chat (chỉ UI) ──
+const mobilePane = ref<"list" | "chat">("list");
+watch(
+  () => chatStore.activeRoomId,
+  (id) => {
+    if (id) mobilePane.value = "chat";
+  },
+);
 </script>

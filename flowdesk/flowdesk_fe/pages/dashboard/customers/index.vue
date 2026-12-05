@@ -2,159 +2,229 @@
   <div class="fd-page">
     <AppPageHeader
       title="Khách hàng"
-      subtitle="Quản lý khách hàng theo workspace và chi nhánh"
+      subtitle="Theo dõi khách hàng theo workspace và chi nhánh"
       breadcrumb="CRM"
     >
-      <div class="flex gap-2 items-center">
-        <Button
-          :disabled="!tagWorkspaceId"
-          label="Quản lý tag"
-          icon="pi pi-tag"
-          size="small"
-          @click="openTagManager"
-        />
-        <Button
-          label="Thêm khách hàng"
-          icon="pi pi-plus"
-          size="small"
-          @click="openCreate"
-        />
-      </div>
+      <Button
+        :disabled="!tagWorkspaceId"
+        label="Quản lý tag"
+        icon="pi pi-tags"
+        severity="secondary"
+        outlined
+        v-tooltip.bottom="!tagWorkspaceId ? 'Chọn workspace để quản lý tag' : null"
+        @click="openTagManager"
+      />
+      <Button label="Thêm khách hàng" icon="pi pi-plus" @click="openCreate" />
     </AppPageHeader>
 
-    <Card class="mb-5">
-      <template #content>
-        <div class="flex-wrap md:flex gap-3">
-          <IconField>
-            <InputIcon class="pi pi-search" />
-            <InputText
-              v-model="filters.search"
-              placeholder="Tên, SDT, email"
-              class="md:w-80 w-full"
-              @input="debouncedFetch"
-            />
-          </IconField>
-
-          <Select
-            v-if="canUseWorkspaceSelect"
-            v-model="filters.workspaceId"
-            :options="workspaceOptions"
-            option-label="name"
-            option-value="id"
-            placeholder="Workspace tổng"
-            show-clear
-            class="md:w-52 w-full"
-            @change="handleWorkspaceFilterChange"
+    <section class="fd-card">
+      <!-- Bộ lọc 1 hàng -->
+      <div class="fd-filterbar px-4 py-3 border-b border-fd-border">
+        <IconField class="w-full lg:w-72">
+          <InputIcon class="pi pi-search" />
+          <InputText
+            v-model="filters.search"
+            placeholder="Tìm tên, số điện thoại, email…"
+            aria-label="Tìm khách hàng"
+            fluid
+            @input="debouncedFetch"
           />
+        </IconField>
 
-          <Select
-            v-model="filters.branchId"
-            :options="visibleBranchOptions"
-            option-label="name"
-            option-value="id"
-            placeholder="Chi nhánh"
-            show-clear
-            class="md:w-52 w-full"
-            @change="fetchCustomers"
-          />
+        <Select
+          v-if="canUseWorkspaceSelect"
+          v-model="filters.workspaceId"
+          :options="workspaceOptions"
+          option-label="name"
+          option-value="id"
+          placeholder="Workspace"
+          aria-label="Lọc theo workspace"
+          show-clear
+          class="w-44"
+          @change="handleWorkspaceFilterChange"
+        />
 
-          <Select
-            v-model="filters.status"
-            :options="statusOptions"
-            option-label="label"
-            option-value="value"
-            placeholder="Trạng thái"
-            show-clear
-            class="md:w-52 w-full"
-            @change="fetchCustomers"
-          />
+        <Select
+          v-model="filters.branchId"
+          :options="visibleBranchOptions"
+          option-label="name"
+          option-value="id"
+          placeholder="Chi nhánh"
+          aria-label="Lọc theo chi nhánh"
+          show-clear
+          class="w-44"
+          @change="fetchCustomers"
+        />
 
-          <Select
-            v-if="filters.workspaceId"
-            v-model="filters.tagId"
-            :options="tags"
-            option-label="name"
-            option-value="id"
-            placeholder="Tag"
-            show-clear
-            class="md:w-52 w-full"
-            @change="fetchCustomers"
-          />
-        </div>
-      </template>
-    </Card>
+        <Select
+          v-model="filters.status"
+          :options="statusOptions"
+          option-label="label"
+          option-value="value"
+          placeholder="Trạng thái"
+          aria-label="Lọc theo trạng thái"
+          show-clear
+          class="w-44"
+          @change="fetchCustomers"
+        >
+          <template #option="{ option }">
+            <span :class="['fd-badge', statusBadgeClass[option.value]]">
+              <span class="fd-dot" aria-hidden="true" />{{ option.label }}
+            </span>
+          </template>
+        </Select>
 
-    <Card>
-      <template #content>
+        <Select
+          v-if="filters.workspaceId"
+          v-model="filters.tagId"
+          :options="tags"
+          option-label="name"
+          option-value="id"
+          placeholder="Tag"
+          aria-label="Lọc theo tag"
+          show-clear
+          class="w-40"
+          @change="fetchCustomers"
+        >
+          <template #option="{ option }">
+            <span class="flex items-center gap-2">
+              <span
+                class="w-2 h-2 rounded-full"
+                :style="{ backgroundColor: option.color }"
+                aria-hidden="true"
+              />
+              {{ option.name }}
+            </span>
+          </template>
+        </Select>
+
+        <Button
+          v-if="
+            filters.search ||
+            filters.status ||
+            filters.branchId ||
+            filters.tagId ||
+            (canUseWorkspaceSelect && filters.workspaceId)
+          "
+          label="Xoá lọc"
+          icon="pi pi-filter-slash"
+          text
+          severity="secondary"
+          class="lg:ml-auto"
+          @click="
+            filters.search = '';
+            filters.status = null;
+            filters.branchId = null;
+            filters.tagId = null;
+            if (canUseWorkspaceSelect && filters.workspaceId) {
+              filters.workspaceId = null;
+              handleWorkspaceFilterChange();
+            } else {
+              fetchCustomers();
+            }
+          "
+        />
+      </div>
+
+      <div class="overflow-x-auto">
         <DataTable
           :value="customers"
           :loading="loading"
           data-key="id"
-          striped-rows
           row-hover
+          table-style="min-width: 920px"
         >
-          <Column
-            header="Khách hàng"
-            sortable
-            sort-field="name"
-            style="min-width: 200px"
-          >
+          <Column header="Khách hàng" sortable sort-field="name" style="min-width: 220px">
             <template #body="{ data }">
-              <div>
-                <p class="text-sm font-semibold text-slate-900">
-                  {{ data.name }}
-                </p>
-                <p class="text-xs text-slate-500">
-                  {{ data.phone || "Chưa có SĐT" }}
-                </p>
-              </div>
+              <button
+                type="button"
+                class="flex items-center gap-3 text-left bg-transparent border-0 p-0 cursor-pointer group"
+                @click="openEdit(data)"
+              >
+                <span class="fd-avatar">{{ data.name?.charAt(0)?.toUpperCase() }}</span>
+                <span class="min-w-0">
+                  <span
+                    class="block text-sm font-semibold text-fd-ink group-hover:text-fd-primary transition-colors duration-fast"
+                    >{{ data.name }}</span
+                  >
+                  <span class="block text-xs text-fd-muted fd-num">{{
+                    data.phone || "Chưa có SĐT"
+                  }}</span>
+                </span>
+              </button>
             </template>
           </Column>
-          <Column field="email" header="Email" />
-          <Column field="branchName" header="Chi nhánh" />
-          <Column header="Tags" style="min-width: 180px">
+          <Column field="email" header="Email">
+            <template #body="{ data }">
+              <span class="text-fd-ink-2">{{ data.email || "—" }}</span>
+            </template>
+          </Column>
+          <Column field="branchName" header="Chi nhánh">
+            <template #body="{ data }">
+              <span class="text-fd-ink-2">{{ data.branchName || "—" }}</span>
+            </template>
+          </Column>
+          <Column header="Tag" style="min-width: 180px">
             <template #body="{ data }">
               <div class="flex flex-wrap gap-1">
-                <span
-                  v-for="tag in data.tags"
-                  :key="tag.id"
-                  class="inline-flex h-6 items-center rounded-full border border-solid bg-white px-2 text-xs font-semibold"
-                  :style="{ borderColor: tag.color, color: tag.color }"
-                >
+                <span v-for="tag in data.tags" :key="tag.id" class="fd-tag-chip">
+                  <span
+                    class="w-2 h-2 rounded-full shrink-0"
+                    :style="{ backgroundColor: tag.color }"
+                    aria-hidden="true"
+                  />
                   {{ tag.name }}
                 </span>
+                <span v-if="!data.tags?.length" class="text-fd-disabled">—</span>
               </div>
             </template>
           </Column>
-          <Column header="Trạng thái" style="width: 150px">
+          <Column header="Trạng thái" style="width: 160px">
             <template #body="{ data }">
-              <Tag
-                :value="statusLabel(data.status)"
-                :severity="statusSeverity(data.status)"
-              />
+              <span :class="['fd-badge', statusBadgeClass[data.status] ?? 'fd-badge--neutral']">
+                <span class="fd-dot" aria-hidden="true" />
+                {{ statusLabel(data.status) }}
+              </span>
             </template>
           </Column>
-          <Column field="assignedUserName" header="Phụ trách" />
-          <Column header="Hành động" style="width: 120px">
+          <Column field="assignedUserName" header="Phụ trách">
             <template #body="{ data }">
-              <Button
-                icon="pi pi-pencil"
-                text
-                rounded
-                size="small"
-                severity="secondary"
-                @click="openEdit(data)"
-              />
+              <span v-if="data.assignedUserName" class="flex items-center gap-2">
+                <span class="fd-avatar fd-avatar--sm">{{
+                  data.assignedUserName.charAt(0).toUpperCase()
+                }}</span>
+                <span class="text-fd-ink-2 whitespace-nowrap">{{ data.assignedUserName }}</span>
+              </span>
+              <span v-else class="text-fd-muted">Chưa phân công</span>
+            </template>
+          </Column>
+          <Column header="" style="width: 64px">
+            <template #body="{ data }">
+              <div class="fd-row-actions flex justify-end">
+                <Button
+                  icon="pi pi-pencil"
+                  text
+                  rounded
+                  severity="secondary"
+                  aria-label="Sửa khách hàng"
+                  v-tooltip.left="'Sửa'"
+                  @click="openEdit(data)"
+                />
+              </div>
             </template>
           </Column>
           <template #empty>
-            <div class="py-8 text-center text-slate-400">
-              Chưa có khách hàng
-            </div>
+            <AppEmptyState
+              icon="pi pi-id-card"
+              message="Chưa có khách hàng"
+              description="Thêm khách hàng đầu tiên hoặc thử thay đổi bộ lọc."
+            >
+              <Button label="Thêm khách hàng" icon="pi pi-plus" @click="openCreate" />
+            </AppEmptyState>
           </template>
         </DataTable>
-      </template>
-    </Card>
+      </div>
+    </section>
 
     <CustomerFormDrawer
       v-model:visible="showDrawer"
@@ -319,6 +389,16 @@ const willMoveOutOfVisibleBranch = computed(() => {
 function statusLabel(status: string) {
   return statusOptions.find((item) => item.value === status)?.label ?? status;
 }
+
+/** Màu badge trạng thái — hài hoà tông Sage (chỉ dùng cho hiển thị). */
+const statusBadgeClass: Record<string, string> = {
+  NEW: "fd-badge--neutral",
+  CONTACTING: "fd-badge--info",
+  POTENTIAL: "fd-badge--sage",
+  QUOTED: "fd-badge--warning",
+  WON: "fd-badge--success",
+  LOST: "fd-badge--danger",
+};
 
 function statusSeverity(status: string) {
   if (status === "WON") return "success";

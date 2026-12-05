@@ -1,124 +1,127 @@
 <template>
   <div class="fd-page">
     <AppPageHeader
-      title="Users"
-      subtitle="Quản lý người dùng trong hệ thống"
-      breadcrumb="Management"
+      title="Người dùng"
+      subtitle="Quản lý tài khoản người dùng trong toàn hệ thống"
+      breadcrumb="Quản trị hệ thống"
     >
       <Button
         label="Thêm người dùng"
-        icon="pi pi-plus"
-        size="small"
-        class="!px-5 !text-sm"
+        icon="pi pi-user-plus"
         @click="showCreate = true"
       />
     </AppPageHeader>
 
-    <Card>
-      <template #header>
-        <div class="px-6 pt-5 pb-0">
+    <section class="fd-card">
+      <div
+        class="flex flex-col gap-3 px-4 py-3 border-b border-fd-border sm:flex-row sm:items-center"
+      >
+        <IconField class="w-full sm:w-80">
+          <InputIcon class="pi pi-search" />
           <InputText
             v-model="search"
-            placeholder="Tìm theo tên hoặc email..."
-            class="w-full md:w-80"
-          >
-            <template #prefix>
-              <i class="pi pi-search" />
-            </template>
-          </InputText>
-        </div>
-      </template>
-      <template #content>
-        <div class="overflow-x-auto">
-          <DataTable
-            :value="users"
-            :loading="loading"
-            lazy
-            paginator
-            :rows="10"
-            :total-records="totalUsers"
-            :first="tableFirst"
-            striped-rows
-            data-key="id"
-            class="min-w-[1000px]"
-            @page="onPage"
-          >
-            <Column field="fullName" header="Họ tên" sortable>
-              <template #body="{ data }">
-                <div class="flex items-center gap-2">
-                  <img
-                    v-if="data.avatarUrl"
-                    :src="data.avatarUrl"
-                    :alt="data.fullName"
-                    class="w-8 h-8 rounded-full object-cover"
-                  />
-                  <span
-                    v-else
-                    class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center font-bold"
-                  >
-                    {{ data.fullName?.charAt(0).toUpperCase() || "?" }}
-                  </span>
+            placeholder="Tìm theo tên hoặc email…"
+            aria-label="Tìm người dùng"
+            fluid
+          />
+        </IconField>
+        <span class="text-13 text-fd-muted sm:ml-auto fd-num">
+          {{ totalUsers }} người dùng
+        </span>
+      </div>
 
-                  <div>
-                    <p>{{ data.fullName || "—" }}</p>
-                    <p>{{ data.phone || "" }}</p>
-                  </div>
+      <div class="overflow-x-auto">
+        <DataTable
+          :value="users"
+          :loading="loading"
+          lazy
+          paginator
+          :rows="10"
+          :total-records="totalUsers"
+          :first="tableFirst"
+          data-key="id"
+          row-hover
+          table-style="min-width: 960px"
+          @page="onPage"
+        >
+          <Column field="fullName" header="Người dùng" sortable>
+            <template #body="{ data }">
+              <div class="flex items-center gap-3">
+                <span class="fd-avatar">
+                  <img v-if="data.avatarUrl" :src="data.avatarUrl" :alt="data.fullName" />
+                  <template v-else>{{
+                    data.fullName?.charAt(0).toUpperCase() || "?"
+                  }}</template>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-fd-ink truncate">
+                    {{ data.fullName || "—" }}
+                  </p>
+                  <p class="text-xs text-fd-muted truncate">{{ data.email }}</p>
                 </div>
-              </template>
-            </Column>
-            <Column field="email" header="Email" sortable />
-            <Column field="dateOfBirth" header="Ngày sinh" style="width: 130px">
-              <template #body="{ data }">
-                {{ formatDate(data.dateOfBirth) }}
-              </template>
-            </Column>
-            <Column field="address" header="Địa chỉ">
-              <template #body="{ data }">
-                <span class="line-clamp-2">{{ data.address || "—" }}</span>
-              </template>
-            </Column>
-            <Column field="updatedAt" header="Cập nhật" style="width: 130px">
-              <template #body="{ data }">
-                {{ formatDateTime(data.updatedAt) }}
-              </template>
-            </Column>
-            <Column field="active" header="Trạng thái" style="width: 150px">
-              <template #body="{ data }">
-                <Tag
-                  :value="isUserActive(data) ? 'Hoạt động' : 'Ngừng hoạt động'"
-                  :severity="isUserActive(data) ? 'success' : 'danger'"
-                />
-              </template>
-            </Column>
-            <Column header="Hành động" style="width: 100px">
-              <template #body="{ data }">
-                <div class="flex items-center gap-1">
-                  <Button
-                    icon="pi pi-pencil"
-                    text
-                    rounded
-                    size="small"
-                    severity="warn"
-                    v-tooltip.top="'Chỉnh sửa'"
-                    @click="openEdit(data)"
-                  />
-                  <ToggleSwitch
-                    :model-value="isUserActive(data)"
-                    @update:model-value="toggleUser(data)"
-                  />
-                </div>
-              </template>
-            </Column>
-            <template #empty>
-              <div class="text-center py-10 text-surface-400">
-                <i class="pi pi-users text-4xl mb-3 block" />
-                Không có dữ liệu
               </div>
             </template>
-          </DataTable>
-        </div>
-      </template>
-    </Card>
+          </Column>
+          <Column field="phone" header="Điện thoại">
+            <template #body="{ data }">
+              <span class="text-fd-ink-2 fd-num">{{ data.phone || "—" }}</span>
+            </template>
+          </Column>
+          <Column field="dateOfBirth" header="Ngày sinh" style="width: 120px">
+            <template #body="{ data }">
+              <span class="text-fd-ink-2 fd-num">{{ formatDate(data.dateOfBirth) }}</span>
+            </template>
+          </Column>
+          <Column field="address" header="Địa chỉ">
+            <template #body="{ data }">
+              <span class="line-clamp-2 text-fd-ink-2">{{ data.address || "—" }}</span>
+            </template>
+          </Column>
+          <Column field="updatedAt" header="Cập nhật" style="width: 150px">
+            <template #body="{ data }">
+              <span class="text-13 text-fd-muted fd-num">{{
+                formatDateTime(data.updatedAt)
+              }}</span>
+            </template>
+          </Column>
+          <Column field="active" header="Trạng thái" style="width: 130px">
+            <template #body="{ data }">
+              <AppStatusTag :active="isUserActive(data)" />
+            </template>
+          </Column>
+          <Column header="" style="width: 110px">
+            <template #body="{ data }">
+              <div class="flex items-center justify-end gap-1">
+                <ToggleSwitch
+                  :model-value="isUserActive(data)"
+                  :aria-label="isUserActive(data) ? 'Vô hiệu hoá tài khoản' : 'Kích hoạt tài khoản'"
+                  v-tooltip.top="isUserActive(data) ? 'Vô hiệu hoá' : 'Kích hoạt'"
+                  @update:model-value="toggleUser(data)"
+                />
+                <Button
+                  icon="pi pi-pencil"
+                  text
+                  rounded
+                  severity="secondary"
+                  aria-label="Chỉnh sửa người dùng"
+                  v-tooltip.top="'Chỉnh sửa'"
+                  @click="openEdit(data)"
+                />
+              </div>
+            </template>
+          </Column>
+          <template #empty>
+            <AppEmptyState
+              icon="pi pi-users"
+              message="Không tìm thấy người dùng"
+              description="Thử từ khoá khác hoặc thêm người dùng mới."
+            >
+              <Button label="Thêm người dùng" icon="pi pi-user-plus" @click="showCreate = true" />
+            </AppEmptyState>
+          </template>
+        </DataTable>
+      </div>
+    </section>
 
     <UserCreateDialog v-model:visible="showCreate" @created="fetchUsers" />
 

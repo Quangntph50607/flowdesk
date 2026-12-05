@@ -11,7 +11,7 @@
         :class="[
           'cursor-pointer rounded-lg border px-4 py-1.5 text-[13px] font-medium text-slate-500 transition-all duration-150',
           tab === 'new'
-            ? 'border-slate-900 bg-slate-900 text-white'
+            ? 'border-fd-primary bg-fd-primary text-fd-on-primary'
             : 'border-slate-200 bg-transparent',
         ]"
         @click="tab = 'new'"
@@ -22,7 +22,7 @@
         :class="[
           'cursor-pointer rounded-lg border px-4 py-1.5 text-[13px] font-medium text-slate-500 transition-all duration-150',
           tab === 'existing'
-            ? 'border-slate-900 bg-slate-900 text-white'
+            ? 'border-fd-primary bg-fd-primary text-fd-on-primary'
             : 'border-slate-200 bg-transparent',
         ]"
         @click="tab = 'existing'"
@@ -34,7 +34,7 @@
     <!-- Tab: Tạo mới -->
     <div v-if="tab === 'new'" class="flex flex-col gap-3">
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium"
+        <label class="fd-label"
           >Họ và tên <span class="text-red-500">*</span></label
         >
         <InputText
@@ -44,7 +44,7 @@
         />
       </div>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium"
+        <label class="fd-label"
           >Email <span class="text-red-500">*</span></label
         >
         <InputText
@@ -54,7 +54,7 @@
         />
       </div>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium"
+        <label class="fd-label"
           >Mật khẩu <span class="text-red-500">*</span></label
         >
         <InputText
@@ -65,7 +65,7 @@
         />
       </div>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium"
+        <label class="fd-label"
           >Vai trò <span class="text-red-500">*</span></label
         >
         <Select
@@ -77,13 +77,13 @@
         />
       </div>
       <div class="flex flex-col gap-1" v-if="branches && branches.length">
-        <label class="text-sm font-medium">Chi nhánh</label>
+        <label class="fd-label">Chi nhánh</label>
         <Select
           v-model="newForm.branchId"
           :options="[{ id: null, name: '— Workspace tổng' }, ...branches]"
           option-label="name"
           option-value="id"
-          placeholder="Chọn chi nhánh..."
+          placeholder="Chọn chi nhánh…"
           fluid
         />
       </div>
@@ -93,24 +93,24 @@
     <div v-if="tab === 'existing'" class="flex flex-col gap-3">
       <!-- Chọn chi nhánh trước để filter danh sách user -->
       <div class="flex flex-col gap-1" v-if="branches && branches.length">
-        <label class="text-sm font-medium">Chi nhánh</label>
+        <label class="fd-label">Chi nhánh</label>
         <Select
           v-model="existingForm.branchId"
           :options="[{ id: null, name: '— Workspace tổng' }, ...branches]"
           option-label="name"
           option-value="id"
-          placeholder="Chọn chi nhánh..."
+          placeholder="Chọn chi nhánh…"
           fluid
         />
       </div>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium">Chọn người dùng</label>
+        <label class="fd-label">Chọn người dùng</label>
         <Select
           v-model="existingForm.userId"
           :options="filteredUsers"
           option-label="fullName"
           option-value="userId"
-          placeholder="Tìm và chọn..."
+          placeholder="Tìm và chọn…"
           filter
           fluid
         >
@@ -128,7 +128,7 @@
         </Select>
       </div>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium"
+        <label class="fd-label"
           >Vai trò <span class="text-red-500">*</span></label
         >
         <Select
@@ -146,13 +146,11 @@
         label="Hủy"
         severity="secondary"
         text
-        class="!px-5 !text-sm"
         @click="$emit('update:visible', false)"
       />
       <Button
         label="Thêm"
         :loading="loading"
-        class="!px-5 !text-sm"
         @click="handleSubmit"
       />
     </template>

@@ -3,12 +3,12 @@
     :visible="visible"
     header="Cập nhật workspace"
     modal
-    style="width: 460px"
+    class="w-[min(460px,calc(100vw-32px))]"
     @update:visible="$emit('update:visible', $event)"
   >
     <div class="flex flex-col gap-4 pt-2">
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium"
+        <label class="fd-label"
           >Tên workspace <span class="text-red-500">*</span></label
         >
         <InputText v-model="form.name" fluid />
@@ -19,13 +19,11 @@
         label="Hủy"
         severity="secondary"
         text
-        class="!px-5 !text-sm"
         @click="$emit('update:visible', false)"
       />
       <Button
         label="Cập nhật"
         :loading="loading"
-        class="!px-5 !text-sm"
         @click="handleSubmit"
       />
     </template>

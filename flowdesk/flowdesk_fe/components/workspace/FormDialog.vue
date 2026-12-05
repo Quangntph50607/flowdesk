@@ -3,28 +3,28 @@
     :visible="visible"
     :header="workspace ? 'Cập nhật Workspace' : 'Tạo Workspace mới'"
     modal
-    style="width: 480px"
+    class="w-[min(480px,calc(100vw-32px))]"
     @update:visible="$emit('update:visible', $event)"
   >
     <div class="flex flex-col gap-4 pt-2">
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium"
+        <label class="fd-label"
           >Tên workspace <span class="text-red-500">*</span></label
         >
         <InputText v-model="form.name" placeholder="Nhập tên workspace" fluid />
       </div>
       <template v-if="!workspace">
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium"
+          <label class="fd-label"
             >Slug <span class="text-red-500">*</span></label
           >
           <InputText v-model="form.slug" placeholder="ten-workspace" fluid />
-          <span class="text-xs" style="color: #94a3b8"
+          <span class="fd-hint"
             >Tự động tạo từ tên, có thể chỉnh sửa</span
           >
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium"
+          <label class="fd-label"
             >Email chủ sở hữu (Owner) <span class="text-red-500">*</span></label
           >
           <InputText
@@ -35,7 +35,7 @@
         </div>
       </template>
       <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium">Mô tả</label>
+        <label class="fd-label">Mô tả</label>
         <Textarea
           v-model="form.description"
           placeholder="Nhập mô tả"
@@ -49,13 +49,11 @@
         label="Hủy"
         severity="secondary"
         text
-        class="!px-5 !text-sm"
         @click="$emit('update:visible', false)"
       />
       <Button
         :label="workspace ? 'Cập nhật' : 'Tạo'"
         :loading="loading"
-        class="!px-5 !text-sm"
         @click="handleSubmit"
       />
     </template>

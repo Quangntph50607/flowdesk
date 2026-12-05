@@ -1,36 +1,31 @@
 <template>
   <div class="fd-auth-card">
-    <div class="text-center pt-10 px-8 pb-2">
-      <div
-        class="inline-flex items-center justify-center rounded-2xl mb-4"
-        style="width: 48px; height: 48px; background-color: #0f172a"
-      >
-        <i class="pi pi-th-large" style="color: #ffffff; font-size: 18px" />
-      </div>
-      <div class="text-2xl font-bold mb-1" style="color: #0f172a">Flowdesk</div>
-      <p class="text-sm" style="color: #64748b">
-        Đăng nhập vào tài khoản của bạn
+    <header class="mb-8">
+      <span class="fd-brand-mark !flex !w-10 !h-10 !text-xl mb-8" aria-hidden="true">F</span>
+      <h1 class="fd-serif text-3xl text-fd-ink">Chào mừng trở lại</h1>
+      <p class="text-sm text-fd-muted mt-2">
+        Đăng nhập để tiếp tục làm việc cùng đội ngũ của bạn.
       </p>
-    </div>
+    </header>
 
-    <div class="px-8 pb-8">
+    <div>
       <form class="flex flex-col gap-4" @submit.prevent="handleLogin">
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Email</label>
+        <div class="fd-field">
+          <label class="fd-label">Email</label>
           <InputText
             v-model="form.email"
             type="email"
-            placeholder="email@example.com"
+            placeholder="ban@congty.vn"
             :invalid="!!errors.email"
             fluid
           />
-          <small v-if="errors.email" class="text-red-500">{{
+          <small v-if="errors.email" class="fd-error">{{
             errors.email
           }}</small>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Mật khẩu</label>
+        <div class="fd-field">
+          <label class="fd-label">Mật khẩu</label>
           <Password
             v-model="form.password"
             placeholder="Nhập mật khẩu"
@@ -39,7 +34,7 @@
             :invalid="!!errors.password"
             fluid
           />
-          <small v-if="errors.password" class="text-red-500">{{
+          <small v-if="errors.password" class="fd-error">{{
             errors.password
           }}</small>
         </div>
@@ -53,16 +48,14 @@
           label="Đăng nhập"
           :loading="loading"
           fluid
-          class="!px-5 !text-sm"
         />
       </form>
 
-      <div class="text-center mt-6 text-sm">
-        <span style="color: #64748b">Chưa có tài khoản? </span>
+      <div class="text-center mt-8 text-sm">
+        <span class="text-fd-muted">Chưa có tài khoản? </span>
         <NuxtLink
           to="/register"
-          class="font-semibold hover:underline"
-          style="color: #0f172a"
+          class="fd-link"
         >
           Đăng ký
         </NuxtLink>
