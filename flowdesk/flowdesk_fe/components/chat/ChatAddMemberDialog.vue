@@ -3,28 +3,25 @@
     :visible="visible"
     header="Thêm thành viên"
     modal
-    style="width: 400px"
+    class="w-[min(400px,calc(100vw-32px))]"
     @update:visible="$emit('update:visible', $event)"
   >
     <div class="flex flex-col gap-3 pt-2">
       <InputText
         v-model="search"
-        placeholder="Tìm tên hoặc email..."
-        class="w-full"
+        placeholder="Tìm tên hoặc email…"
+        fluid
         autofocus
       />
 
       <div
-        class="flex flex-col gap-0.5 overflow-y-auto"
-        style="max-height: 300px"
+        class="flex flex-col gap-0.5 overflow-y-auto max-h-[300px]"
       >
         <div
           v-for="m in filteredMembers"
           :key="m.userId"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer"
-          :style="{
-            background: isSelected(m.userId) ? '#f1f5f9' : 'transparent',
-          }"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-fd-md cursor-pointer"
+          :class="isSelected(m.userId) ? 'bg-fd-primary-soft/60' : 'hover:bg-fd-subtle'"
           @click="toggleMember(m)"
         >
           <Checkbox
@@ -33,14 +30,7 @@
             @click.stop
           />
           <div
-            class="flex items-center justify-center rounded-full font-semibold shrink-0"
-            style="
-              width: 34px;
-              height: 34px;
-              background: #e2e8f0;
-              color: #475569;
-              font-size: 12px;
-            "
+            class="fd-avatar !w-8 !h-8 !text-xs"
           >
             <img
               v-if="m.avatarUrl"
@@ -51,17 +41,16 @@
             <span v-else>{{ m.fullName?.charAt(0).toUpperCase() }}</span>
           </div>
           <div class="min-w-0">
-            <p class="text-sm font-medium truncate" style="color: #0f172a">
+            <p class="text-sm font-medium truncate text-fd-ink">
               {{ m.fullName }}
             </p>
-            <p class="text-xs truncate" style="color: #94a3b8">{{ m.email }}</p>
+            <p class="text-xs truncate text-fd-muted">{{ m.email }}</p>
           </div>
         </div>
 
         <div
           v-if="filteredMembers.length === 0"
-          class="py-8 text-center text-sm"
-          style="color: #94a3b8"
+          class="py-8 text-center text-sm text-fd-muted"
         >
           {{
             search

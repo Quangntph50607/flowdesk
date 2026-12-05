@@ -2,135 +2,135 @@
   <div class="fd-page">
     <AppPageHeader
       :title="workspace?.name ?? 'Workspace'"
-      :subtitle="`Slug: ${workspace?.slug ?? '...'}`"
-      breadcrumb="Workspaces"
+      :subtitle="workspace?.slug ? `/${workspace.slug}` : undefined"
+      breadcrumb="Workspace tổng"
       back
     >
-      <div class="flex gap-2">
-        <Button
-          v-if="canManage"
-          label="Sửa"
-          icon="pi pi-pencil"
-          severity="secondary"
-          outlined
-          size="small"
-          @click="openEditWorkspace"
-        />
-        <Button
-          label="Khách hàng"
-          icon="pi pi-users"
-          severity="secondary"
-          outlined
-          size="small"
-          @click="navigateTo(`/dashboard/customers`)"
-        />
-      </div>
+      <Button
+        label="Xem khách hàng"
+        icon="pi pi-id-card"
+        severity="secondary"
+        outlined
+        @click="navigateTo(`/dashboard/customers`)"
+      />
+      <Button
+        v-if="canManage"
+        label="Sửa workspace"
+        icon="pi pi-pencil"
+        severity="secondary"
+        outlined
+        @click="openEditWorkspace"
+      />
     </AppPageHeader>
 
-    <!-- Info row -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6" v-if="workspace">
-      <div
-        class="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
-      >
-        <span
-          class="text-xs font-medium uppercase tracking-wider text-slate-400"
-          >Chủ sở hữu</span
-        >
-        <span class="flex items-center text-sm font-semibold text-slate-900">{{
-          workspace.ownerName ?? "—"
-        }}</span>
+    <!-- Thông tin -->
+    <dl v-if="workspace" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+      <div class="fd-meta-tile border border-fd-border">
+        <dt class="fd-eyebrow">Chủ sở hữu</dt>
+        <dd class="mt-2 flex items-center gap-2 text-sm font-semibold text-fd-ink">
+          <span class="fd-avatar fd-avatar--sm">{{
+            workspace.ownerName?.charAt(0)?.toUpperCase() || "?"
+          }}</span>
+          {{ workspace.ownerName ?? "—" }}
+        </dd>
       </div>
-      <div
-        class="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
-      >
-        <span
-          class="text-xs font-medium uppercase tracking-wider text-slate-400"
-          >Cấp độ</span
-        >
-        <span class="flex items-center text-sm font-semibold text-slate-900"
-          ><Tag value="Workspace tổng" severity="info"
-        /></span>
+      <div class="fd-meta-tile border border-fd-border">
+        <dt class="fd-eyebrow">Cấp độ</dt>
+        <dd class="mt-2">
+          <span class="fd-badge fd-badge--sage">
+            <i class="pi pi-sitemap text-[10px]" aria-hidden="true" />
+            Workspace tổng · {{ branches.length }} chi nhánh
+          </span>
+        </dd>
       </div>
-      <div
-        class="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
-      >
-        <span
-          class="text-xs font-medium uppercase tracking-wider text-slate-400"
-          >Trạng thái</span
-        >
-        <span class="flex items-center text-sm font-semibold text-slate-900">
-          <Tag
-            :value="workspace.isActive ? 'Hoạt động' : 'Đã tắt'"
-            :severity="workspace.isActive ? 'success' : 'secondary'"
-          />
-        </span>
+      <div class="fd-meta-tile border border-fd-border">
+        <dt class="fd-eyebrow">Trạng thái</dt>
+        <dd class="mt-2">
+          <AppStatusTag :active="!!workspace.isActive" />
+        </dd>
       </div>
-    </div>
+    </dl>
 
-    <!-- CHI NHÁNH -->
-    <Card class="mb-5">
-      <template #header>
-        <div class="flex items-center justify-between px-6 pt-5 pb-0">
+    <div class="grid grid-cols-1 xl:grid-cols-5 gap-4">
+      <!-- CHI NHÁNH (dạng cây) -->
+      <section class="fd-card xl:col-span-2 self-start">
+        <div class="fd-card-header flex items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-semibold" style="color: #0f172a">
-              Chi nhánh
-            </h2>
-            <p class="text-sm mt-0.5" style="color: #64748b">
-              Danh sách chi nhánh trực thuộc workspace này
-            </p>
+            <h2 class="fd-card-title">Chi nhánh</h2>
+            <p class="fd-card-desc">Cấu trúc trực thuộc workspace này</p>
           </div>
           <Button
             v-if="canManage"
             label="Tạo chi nhánh"
             icon="pi pi-plus"
             size="small"
-            class="!px-5 !text-sm"
             @click="openCreateBranch"
           />
         </div>
-      </template>
-      <template #content>
-        <DataTable
-          :value="branches"
-          :loading="loadingBranches"
-          data-key="id"
-          striped-rows
-        >
-          <Column field="name" header="Tên chi nhánh" sortable />
-          <Column field="slug" header="Slug" />
-          <Column header="Trạng thái" style="width: 130px">
-            <template #body="{ data }">
-              <Tag
-                :value="data.isActive ? 'Hoạt động' : 'Đã tắt'"
-                :severity="data.isActive ? 'success' : 'secondary'"
-              />
+
+        <div class="p-3">
+          <!-- Gốc -->
+          <div class="flex items-center gap-3 px-3 py-2.5">
+            <span
+              class="flex items-center justify-center w-8 h-8 rounded-fd-md bg-fd-primary text-fd-on-primary font-serif text-sm font-semibold shrink-0"
+              aria-hidden="true"
+              >{{ workspace?.name?.charAt(0)?.toUpperCase() ?? "W" }}</span
+            >
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-fd-ink truncate">
+                {{ workspace?.name ?? "Workspace" }}
+              </p>
+              <p class="text-xs text-fd-muted">Workspace tổng</p>
+            </div>
+          </div>
+
+          <!-- Nhánh -->
+          <ul class="ml-[27px] border-l border-fd-border-strong" role="list">
+            <template v-if="loadingBranches">
+              <li v-for="n in 3" :key="n" class="flex items-center gap-3 pl-5 py-3">
+                <span class="fd-skeleton h-4 w-40" />
+              </li>
             </template>
-          </Column>
-          <Column header="Hành động" style="width: 140px">
-            <template #body="{ data }">
-              <div class="flex gap-1">
-                <Button
-                  icon="pi pi-eye"
-                  text
-                  rounded
-                  size="small"
-                  severity="info"
-                  v-tooltip.top="'Xem chi tiết'"
-                  @click="
-                    navigateTo(
-                      `/dashboard/workspaces/${workspaceId}/branches/${data.id}`,
-                    )
-                  "
-                />
-                <template v-if="canManage">
+            <li
+              v-for="b in branches"
+              v-else
+              :key="b.id"
+              class="relative pl-5 py-1"
+            >
+              <span
+                class="absolute left-0 top-1/2 w-4 border-t border-fd-border-strong"
+                aria-hidden="true"
+              />
+              <div
+                class="group flex items-center gap-3 px-3 py-2 rounded-fd-md hover:bg-fd-subtle transition-colors duration-fast"
+              >
+                <NuxtLink
+                  :to="`/dashboard/workspaces/${workspaceId}/branches/${b.id}`"
+                  class="flex-1 min-w-0 no-underline"
+                >
+                  <span class="flex items-center gap-2">
+                    <span
+                      class="text-sm font-medium text-fd-ink truncate group-hover:text-fd-primary"
+                      >{{ b.name }}</span
+                    >
+                    <span
+                      v-if="!b.isActive"
+                      class="fd-badge fd-badge--neutral !h-5 !text-[11px]"
+                      >Đã tắt</span
+                    >
+                  </span>
+                  <span class="block text-xs text-fd-muted truncate">/{{ b.slug }}</span>
+                </NuxtLink>
+                <div v-if="canManage" class="flex gap-0.5 shrink-0">
                   <Button
                     icon="pi pi-pencil"
                     text
                     rounded
                     size="small"
-                    severity="warn"
+                    severity="secondary"
+                    aria-label="Sửa chi nhánh"
                     v-tooltip.top="'Sửa'"
-                    @click="openEditBranch(data)"
+                    @click="openEditBranch(b)"
                   />
                   <Button
                     icon="pi pi-trash"
@@ -138,33 +138,38 @@
                     rounded
                     size="small"
                     severity="danger"
-                    v-tooltip.top="'Xóa'"
-                    @click="confirmDeleteBranch(data)"
+                    aria-label="Xoá chi nhánh"
+                    v-tooltip.top="'Xoá'"
+                    @click="confirmDeleteBranch(b)"
                   />
-                </template>
+                </div>
               </div>
-            </template>
-          </Column>
-          <template #empty>
-            <div class="text-center py-8 text-surface-400">
-              <i class="pi pi-sitemap text-3xl mb-2 block" />Chưa có chi nhánh
-              nào
-            </div>
-          </template>
-        </DataTable>
-      </template>
-    </Card>
+            </li>
+            <li
+              v-if="!loadingBranches && !branches.length"
+              class="pl-5 py-4 text-13 text-fd-muted"
+            >
+              Chưa có chi nhánh nào.
+              <button
+                v-if="canManage"
+                type="button"
+                class="fd-link bg-transparent border-0 p-0 cursor-pointer"
+                @click="openCreateBranch"
+              >
+                Tạo chi nhánh đầu tiên
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-    <!-- THÀNH VIÊN -->
-    <Card>
-      <template #header>
-        <div class="flex items-center justify-between px-6 pt-5 pb-0">
+      <!-- THÀNH VIÊN -->
+      <section class="fd-card xl:col-span-3">
+        <div class="fd-card-header flex items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-semibold" style="color: #0f172a">
-              Thành viên
-            </h2>
-            <p class="text-sm mt-0.5" style="color: #64748b">
-              Tất cả thành viên thuộc workspace và các chi nhánh
+            <h2 class="fd-card-title">Thành viên</h2>
+            <p class="fd-card-desc">
+              Thành viên thuộc workspace và các chi nhánh
             </p>
           </div>
           <Button
@@ -172,212 +177,170 @@
             label="Thêm thành viên"
             icon="pi pi-user-plus"
             size="small"
-            class="!px-5 !text-sm"
             @click="openAddMember"
           />
         </div>
-      </template>
-      <template #content>
         <!-- BE trả về grouped — mỗi dòng là 1 user -->
-        <DataTable
-          :value="allMembers"
-          :loading="loadingMembers"
-          data-key="userId"
-          striped-rows
-          row-hover
-          @row-click="openMemberDetail"
-          style="cursor: pointer"
-        >
-          <Column header="Thành viên">
-            <template #body="{ data }">
-              <div class="flex items-center gap-3">
-                <div
-                  class="flex items-center justify-center rounded-full font-semibold text-xs shrink-0"
-                  style="
-                    width: 34px;
-                    height: 34px;
-                    background-color: #e2e8f0;
-                    color: #475569;
-                  "
+        <div class="overflow-x-auto">
+          <DataTable
+            :value="allMembers"
+            :loading="loadingMembers"
+            data-key="userId"
+            row-hover
+            class="cursor-pointer"
+            table-style="min-width: 680px"
+            @row-click="openMemberDetail"
+          >
+            <Column header="Thành viên">
+              <template #body="{ data }">
+                <div class="flex items-center gap-3">
+                  <span class="fd-avatar">{{
+                    data.fullName?.charAt(0).toUpperCase()
+                  }}</span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-fd-ink truncate">
+                      {{ data.fullName }}
+                    </p>
+                    <p class="text-xs text-fd-muted truncate">{{ data.email }}</p>
+                  </div>
+                </div>
+              </template>
+            </Column>
+            <Column header="Vai trò" style="width: 140px">
+              <template #body="{ data }">
+                <AppRoleBadge :code="data.roleCode" :label="data.roleName" />
+              </template>
+            </Column>
+            <!-- Chi nhánh: BE tính sẵn "A, B +1..." -->
+            <Column header="Chi nhánh" style="width: 190px">
+              <template #body="{ data }">
+                <span v-if="data.branchLabels" class="text-sm text-fd-ink-2">{{
+                  data.branchLabels
+                }}</span>
+                <span v-else class="text-13 text-fd-muted">Workspace tổng</span>
+              </template>
+            </Column>
+            <Column header="Trạng thái" style="width: 130px">
+              <template #body="{ data }">
+                <span
+                  :class="[
+                    'fd-badge',
+                    data.accountActive ? 'fd-badge--success' : 'fd-badge--danger',
+                  ]"
                 >
-                  {{ data.fullName?.charAt(0).toUpperCase() }}
+                  <span class="fd-dot" aria-hidden="true" />
+                  {{ data.accountActive ? "Hoạt động" : "Đã khoá" }}
+                </span>
+              </template>
+            </Column>
+            <Column v-if="canManage" header="" style="width: 110px">
+              <template #body="{ data }">
+                <div
+                  v-if="data.roleCode !== 'OWNER'"
+                  class="flex items-center justify-end gap-1"
+                  @click.stop
+                >
+                  <!-- Toggle = khoá/mở membership workspace tổng -->
+                  <ToggleSwitch
+                    v-model="data.accountActive"
+                    :aria-label="
+                      data.accountActive ? 'Khoá tài khoản' : 'Mở tài khoản'
+                    "
+                    v-tooltip.top="
+                      data.accountActive ? 'Khoá tài khoản' : 'Mở tài khoản'
+                    "
+                    @update:model-value="toggleAccountActive(data)"
+                  />
+                  <Button
+                    icon="pi pi-trash"
+                    text
+                    rounded
+                    severity="danger"
+                    aria-label="Xoá khỏi workspace"
+                    v-tooltip.top="'Xoá khỏi workspace'"
+                    @click="confirmRemoveMember(data)"
+                  />
                 </div>
-                <div>
-                  <p class="text-sm font-medium" style="color: #0f172a">
-                    {{ data.fullName }}
-                  </p>
-                  <p class="text-xs" style="color: #94a3b8">{{ data.email }}</p>
-                </div>
-              </div>
-            </template>
-          </Column>
-          <Column header="Vai trò" style="width: 150px">
-            <template #body="{ data }">
-              <Tag
-                :value="data.roleName ?? data.roleCode"
-                :severity="
-                  data.roleCode === 'OWNER'
-                    ? 'contrast'
-                    : data.roleCode === 'ADMIN'
-                      ? 'warn'
-                      : 'info'
-                "
+              </template>
+            </Column>
+            <template #empty>
+              <AppEmptyState
+                icon="pi pi-users"
+                message="Chưa có thành viên"
+                description="Thêm thành viên để cùng làm việc trong workspace này."
               />
             </template>
-          </Column>
-          <!-- Chi nhánh: BE tính sẵn "A, B +1..." -->
-          <Column header="Chi nhánh" style="width: 220px">
-            <template #body="{ data }">
-              <span
-                v-if="data.branchLabels"
-                class="text-sm"
-                style="color: #0f172a"
-                >{{ data.branchLabels }}</span
-              >
-              <span v-else class="text-xs" style="color: #94a3b8"
-                >— Workspace tổng</span
-              >
-            </template>
-          </Column>
-          <Column header="Trạng thái" style="width: 150px">
-            <template #body="{ data }">
-              <Tag
-                :value="data.accountActive ? 'Hoạt động' : 'Ngưng hoạt động'"
-                :severity="data.accountActive ? 'success' : 'danger'"
-              />
-            </template>
-          </Column>
-          <Column v-if="canManage" header="Hành động" style="width: 130px">
-            <template #body="{ data }">
-              <div
-                class="flex items-center gap-2"
-                v-if="data.roleCode !== 'OWNER'"
-                @click.stop
-              >
-                <!-- Toggle = khoá/mở membership workspace tổng -->
-                <ToggleSwitch
-                  v-model="data.accountActive"
-                  v-tooltip.top="
-                    data.accountActive ? 'Khoá tài khoản' : 'Mở tài khoản'
-                  "
-                  @update:model-value="toggleAccountActive(data)"
-                />
-                <Button
-                  icon="pi pi-trash"
-                  text
-                  rounded
-                  size="small"
-                  severity="danger"
-                  v-tooltip.top="'Xóa khỏi workspace'"
-                  @click="confirmRemoveMember(data)"
-                />
-              </div>
-              <span v-else class="text-xs" style="color: #94a3b8">Owner</span>
-            </template>
-          </Column>
-          <template #empty>
-            <div class="text-center py-8 text-surface-400">
-              Chưa có thành viên
-            </div>
-          </template>
-        </DataTable>
-      </template>
-    </Card>
+          </DataTable>
+        </div>
+      </section>
+    </div>
 
     <!-- DIALOG CHI TIẾT THÀNH VIÊN -->
     <Dialog
       :visible="showMemberDetail"
       :header="selectedMember?.fullName ?? 'Chi tiết thành viên'"
       modal
-      style="width: 520px"
+      class="w-[min(520px,calc(100vw-32px))]"
       @update:visible="showMemberDetail = $event"
     >
-      <div v-if="selectedMember" class="flex flex-col gap-4 pt-2">
+      <div v-if="selectedMember" class="flex flex-col gap-5">
         <div class="flex items-center gap-3">
-          <div
-            class="flex items-center justify-center rounded-full font-bold text-sm shrink-0"
-            style="
-              width: 44px;
-              height: 44px;
-              background-color: #e2e8f0;
-              color: #475569;
-            "
-          >
-            {{ selectedMember.fullName?.charAt(0).toUpperCase() }}
-          </div>
-          <div>
-            <p class="font-semibold text-sm" style="color: #0f172a">
+          <span class="fd-avatar fd-avatar--lg !w-12 !h-12">{{
+            selectedMember.fullName?.charAt(0).toUpperCase()
+          }}</span>
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-fd-ink">
               {{ selectedMember.fullName }}
             </p>
-            <p class="text-xs" style="color: #94a3b8">
+            <p class="text-13 text-fd-muted truncate">
               {{ selectedMember.email }}
             </p>
           </div>
         </div>
 
-        <Divider class="!my-1" />
-
         <div>
-          <p
-            class="text-xs font-semibold uppercase mb-2"
-            style="color: #94a3b8; letter-spacing: 0.05em"
-          >
-            Thành viên tại
-          </p>
-          <div class="flex flex-col gap-2">
-            <div
+          <p class="fd-eyebrow mb-2.5">Thành viên tại</p>
+          <ul class="flex flex-col gap-2" role="list">
+            <li
               v-for="m in selectedMember.memberships"
               :key="m.id"
-              class="flex items-center justify-between px-3 py-2 rounded-lg"
-              style="background: #f8fafc; border: 1px solid #e2e8f0"
+              class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-fd-md bg-fd-subtle border border-fd-border"
             >
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-medium" style="color: #0f172a">
-                  {{ m.branchName ?? "— Workspace tổng" }}
+              <div class="flex items-center gap-2 min-w-0">
+                <i
+                  :class="m.branchName ? 'pi pi-sitemap' : 'pi pi-briefcase'"
+                  class="text-xs text-fd-muted"
+                  aria-hidden="true"
+                />
+                <span class="text-sm font-medium text-fd-ink truncate">
+                  {{ m.branchName ?? "Workspace tổng" }}
                 </span>
-                <Tag
-                  :value="m.roleName ?? m.roleCode"
-                  :severity="
-                    m.roleCode === 'OWNER'
-                      ? 'contrast'
-                      : m.roleCode === 'ADMIN'
-                        ? 'warn'
-                        : 'info'
-                  "
-                  class="!text-xs"
-                />
+                <AppRoleBadge :code="m.roleCode" :label="m.roleName" />
               </div>
-              <div
+              <ToggleSwitch
                 v-if="canManage && m.roleCode !== 'OWNER'"
-                class="flex items-center gap-2"
+                v-model="m.isActive"
+                :aria-label="m.isActive ? 'Tắt tại đây' : 'Bật tại đây'"
+                v-tooltip.top="m.isActive ? 'Tắt tại đây' : 'Bật tại đây'"
+                @update:model-value="toggleMembershipActive(m)"
+              />
+              <span
+                v-else-if="m.roleCode !== 'OWNER'"
+                :class="[
+                  'fd-badge',
+                  m.isActive ? 'fd-badge--success' : 'fd-badge--danger',
+                ]"
+                >{{ m.isActive ? "Hoạt động" : "Đã tắt" }}</span
               >
-                <ToggleSwitch
-                  v-model="m.isActive"
-                  v-tooltip.top="m.isActive ? 'Tắt tại đây' : 'Bật tại đây'"
-                  @update:model-value="toggleMembershipActive(m)"
-                />
-              </div>
-              <Tag
-                v-else-if="m.roleCode === 'OWNER'"
-                value="Owner"
-                severity="contrast"
-                class="!text-xs"
-              />
-              <Tag
-                v-else
-                :value="m.isActive ? 'Hoạt động' : 'Tắt'"
-                :severity="m.isActive ? 'success' : 'danger'"
-                class="!text-xs"
-              />
-            </div>
-          </div>
+            </li>
+          </ul>
         </div>
       </div>
       <template #footer>
         <Button
           label="Đóng"
           severity="secondary"
-          text
+          outlined
           @click="showMemberDetail = false"
         />
       </template>

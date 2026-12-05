@@ -3,17 +3,18 @@
     v-model:visible="dialogVisible"
     header="Quản lý tag"
     modal
-    class="w-[520px] max-w-[calc(100vw-2rem)]"
+    class="w-[min(520px,calc(100vw-32px))]"
   >
     <div class="flex flex-col gap-4">
       <div
-        class="flex min-h-[34px] items-center rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[13px] font-semibold text-slate-600"
+        class="flex items-center gap-2 rounded-fd-md bg-fd-subtle px-3 py-2.5 text-13 text-fd-ink-2"
       >
-        <span>{{ tagWorkspaceName }}</span>
+        <i class="pi pi-briefcase text-xs text-fd-muted" aria-hidden="true" />
+        <span class="font-medium">{{ tagWorkspaceName }}</span>
       </div>
 
       <form
-        class="grid grid-cols-[minmax(0,1fr)_42px_auto] items-center gap-2"
+        class="grid grid-cols-[minmax(0,1fr)_40px_auto] items-center gap-2"
         @submit.prevent="$emit('create')"
       >
         <InputText
@@ -25,7 +26,7 @@
         <input
           v-model="tagForm.color"
           type="color"
-          class="h-[42px] w-[42px] rounded-lg border border-slate-300 bg-white p-[3px]"
+          class="h-10 w-10 rounded-fd-md border border-fd-border-strong bg-fd-surface p-[3px] cursor-pointer"
           aria-label="Màu tag"
         />
         <Button
@@ -37,7 +38,7 @@
       </form>
       <div
         v-if="tagErrors.name || tagErrors.color"
-        class="-mt-2 text-xs text-red-600"
+        class="-mt-2 fd-error"
       >
         {{ tagErrors.name || tagErrors.color }}
       </div>
@@ -46,17 +47,19 @@
         <div
           v-for="tag in tagDrafts"
           :key="tag.id"
-          class="grid grid-cols-[42px_minmax(0,1fr)_36px_36px] items-center gap-2"
+          class="grid grid-cols-[40px_minmax(0,1fr)_40px_40px] items-center gap-2"
         >
           <input
             v-model="tag.color"
             type="color"
-            class="h-[42px] w-[42px] rounded-lg border border-slate-300 bg-white p-[3px]"
+            class="h-10 w-10 rounded-fd-md border border-fd-border-strong bg-fd-surface p-[3px] cursor-pointer"
             aria-label="Màu tag"
           />
           <InputText v-model="tag.name" class="w-full" />
           <Button
-            icon="pi pi-save"
+            icon="pi pi-check"
+            aria-label="Lưu tag"
+            v-tooltip.top="'Lưu'"
             text
             rounded
             severity="secondary"
@@ -64,6 +67,8 @@
           />
           <Button
             icon="pi pi-trash"
+            aria-label="Xoá tag"
+            v-tooltip.top="'Xoá'"
             text
             rounded
             severity="danger"
@@ -71,19 +76,19 @@
             @click="$emit('delete-tag', tag)"
           />
         </div>
-        <div
+        <AppEmptyState
           v-if="!tagDrafts.length"
-          class="py-[18px] text-center text-[13px] text-slate-400"
-        >
-          Chưa có tag
-        </div>
+          icon="pi pi-tags"
+          message="Chưa có tag"
+          description="Tạo tag để phân loại khách hàng theo nhu cầu."
+        />
       </div>
 
       <div class="flex justify-end">
         <Button
           label="Đóng"
           severity="secondary"
-          text
+          outlined
           type="button"
           @click="dialogVisible = false"
         />

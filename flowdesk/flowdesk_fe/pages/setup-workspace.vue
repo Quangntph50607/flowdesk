@@ -1,47 +1,40 @@
 <template>
   <div class="fd-auth-card">
-    <div class="text-center pt-10 px-8 pb-2">
-      <div
-        class="inline-flex items-center justify-center rounded-2xl mb-4"
-        style="width: 48px; height: 48px; background-color: #0f172a"
-      >
-        <i class="pi pi-briefcase" style="color: #ffffff; font-size: 18px" />
-      </div>
-      <div class="text-2xl font-bold mb-1" style="color: #0f172a">
-        Tạo workspace
-      </div>
-      <p class="text-sm" style="color: #64748b">
-        Bạn cần tạo workspace đầu tiên để tiếp tục vào Flowdesk
+    <header class="mb-8">
+      <span class="fd-brand-mark !flex !w-10 !h-10 !text-xl mb-8" aria-hidden="true">F</span>
+      <h1 class="fd-serif text-3xl text-fd-ink">Tạo workspace</h1>
+      <p class="text-sm text-fd-muted mt-2">
+        Bạn cần tạo workspace đầu tiên để tiếp tục vào FlowDesk.
       </p>
-    </div>
+    </header>
 
-    <div class="px-8 pb-8">
+    <div>
       <form class="flex flex-col gap-4" @submit.prevent="handleCreateWorkspace">
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Tên workspace</label>
+        <div class="fd-field">
+          <label class="fd-label">Tên workspace</label>
           <InputText
             v-model="form.name"
             placeholder="Flowdesk Team"
             :invalid="!!errors.name"
             fluid
           />
-          <small v-if="errors.name" class="text-red-500">
+          <small v-if="errors.name" class="fd-error">
             {{ errors.name }}
           </small>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Slug</label>
+        <div class="fd-field">
+          <label class="fd-label">Slug</label>
           <InputText
             v-model="form.slug"
             placeholder="flowdesk-team"
             :invalid="!!errors.slug"
             fluid
           />
-          <small v-if="errors.slug" class="text-red-500">
+          <small v-if="errors.slug" class="fd-error">
             {{ errors.slug }}
           </small>
-          <span v-else class="text-xs" style="color: #94a3b8">
+          <span v-else class="fd-hint">
             Slug chỉ gồm chữ thường, số và dấu gạch ngang.
           </span>
         </div>
@@ -55,7 +48,6 @@
           label="Tạo workspace"
           :loading="loading"
           fluid
-          class="!px-5 !text-sm"
         />
       </form>
 
@@ -64,7 +56,7 @@
         severity="secondary"
         text
         fluid
-        class="!mt-3 !px-5 !text-sm"
+        class="!mt-3"
         @click="authStore.logout"
       />
     </div>

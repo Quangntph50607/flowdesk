@@ -1,40 +1,49 @@
 <template>
-  <div class="flex flex-col h-full bg-white">
+  <div class="flex flex-col h-full bg-fd-surface">
     <!-- Header -->
     <div
-      class="flex items-center justify-between px-4 h-[64px] border-b border-slate-100 shrink-0"
+      class="flex items-center justify-between px-4 h-16 border-b border-fd-border shrink-0"
     >
-      <span class="font-bold text-[16px] text-slate-900">Chats</span>
+      <h2 class="fd-serif text-xl text-fd-ink">Tin nhắn</h2>
       <button
-        class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors"
-        v-tooltip.bottom="'Chat mới'"
-        @click="$emit('openNewDirect')"
+        type="button"
+        class="fd-icon-btn fd-icon-btn--outlined"
+        aria-label="Cuộc trò chuyện mới"
+        aria-haspopup="true"
+        aria-controls="chat_new_menu"
+        v-tooltip.bottom="'Cuộc trò chuyện mới'"
+        @click="newMenu?.toggle($event)"
       >
-        <i class="pi pi-plus text-[14px]" />
+        <i class="pi pi-pen-to-square" />
       </button>
+      <Menu
+        id="chat_new_menu"
+        ref="newMenu"
+        :model="newMenuItems"
+        :popup="true"
+        class="min-w-[220px]"
+      />
     </div>
 
     <!-- Search -->
     <div class="px-4 pt-3 pb-2 shrink-0">
-      <div
-        class="flex items-center gap-2 px-3 py-2 rounded-xl"
-        style="background: #f1f3f4"
-      >
+      <div class="fd-search !h-9 !bg-fd-subtle !border-transparent focus-within:!border-fd-primary focus-within:!bg-fd-surface">
         <i
-          class="pi shrink-0"
+          class="pi shrink-0 text-xs"
           :class="searching ? 'pi-spin pi-spinner' : 'pi-search'"
-          style="color: #94a3b8; font-size: 12px"
+          aria-hidden="true"
         />
         <input
           v-model="search"
-          placeholder="Search"
-          class="flex-1 border-none outline-none bg-transparent text-[13px] placeholder:text-slate-400"
-          style="color: #0f172a"
+          placeholder="Tìm kiếm…"
+          aria-label="Tìm cuộc trò chuyện"
+          class="!text-13"
         />
         <button
           v-if="search"
-          class="shrink-0 text-slate-400 hover:text-slate-600"
-          aria-label="Xóa tìm kiếm"
+          type="button"
+          class="shrink-0 bg-transparent border-0 cursor-pointer text-fd-muted hover:text-fd-ink"
+          aria-label="Xoá tìm kiếm"
           @click="search = ''"
         >
           <i class="pi pi-times text-[11px]" />
@@ -43,149 +52,151 @@
     </div>
 
     <!-- Tabs -->
-    <div class="flex px-4 pb-2 gap-1 shrink-0">
-      <button
-        class="flex-1 py-1.5 text-[13px] font-medium rounded-lg transition-colors"
-        :class="
-          activeTab === 'chat'
-            ? 'bg-slate-900 text-white'
-            : 'text-slate-500 hover:bg-slate-100'
-        "
-        @click="activeTab = 'chat'"
-      >
-        Chat
-      </button>
-      <button
-        class="flex-1 py-1.5 text-[13px] font-medium rounded-lg transition-colors"
-        :class="
-          activeTab === 'group'
-            ? 'bg-slate-900 text-white'
-            : 'text-slate-500 hover:bg-slate-100'
-        "
-        @click="
-          activeTab = 'group';
-          $emit('openCreateGroup');
-        "
-      >
-        Nhóm
-      </button>
+    <div class="px-4 pb-2 shrink-0">
+      <div class="grid grid-cols-2 p-1 rounded-fd-md bg-fd-subtle" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === 'chat'"
+          class="h-8 text-13 font-medium rounded-[7px] border-0 cursor-pointer transition-colors duration-fast"
+          :class="
+            activeTab === 'chat'
+              ? 'bg-fd-surface text-fd-ink shadow-fd-sm'
+              : 'bg-transparent text-fd-muted hover:text-fd-ink'
+          "
+          @click="activeTab = 'chat'"
+        >
+          Trò chuyện
+        </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === 'group'"
+          class="h-8 text-13 font-medium rounded-[7px] border-0 cursor-pointer transition-colors duration-fast"
+          :class="
+            activeTab === 'group'
+              ? 'bg-fd-surface text-fd-ink shadow-fd-sm'
+              : 'bg-transparent text-fd-muted hover:text-fd-ink'
+          "
+          @click="activeTab = 'group'"
+        >
+          Nhóm
+        </button>
+      </div>
     </div>
 
     <!-- Room list -->
     <div
-      class="flex-1 overflow-y-auto chat-room-list-scroll px-2"
+      class="flex-1 overflow-y-auto chat-room-list-scroll px-2 pb-2"
+      role="list"
       @scroll="onListScroll"
     >
       <div
         v-for="room in filteredRooms"
         :key="room.id"
-        class="group relative flex items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition-colors mb-0.5"
+        role="listitem"
+        tabindex="0"
+        class="group relative flex items-center gap-3 px-3 py-2.5 rounded-fd-md cursor-pointer transition-colors duration-fast mb-0.5 outline-none focus-visible:ring-2 focus-visible:ring-fd-primary"
         :class="
           room.id === chatStore.activeRoomId
-            ? 'bg-slate-100'
-            : 'hover:bg-slate-50'
+            ? 'bg-fd-primary-soft/70'
+            : 'hover:bg-fd-subtle'
         "
+        :aria-current="room.id === chatStore.activeRoomId ? 'true' : undefined"
         @click="$emit('selectRoom', room.id)"
+        @keydown.enter="$emit('selectRoom', room.id)"
       >
         <!-- Avatar -->
         <div class="relative shrink-0">
-          <div
-            class="w-[44px] h-[44px] rounded-full bg-gradient-to-br from-slate-600 to-slate-400 text-white text-[15px] font-bold flex items-center justify-center"
-            :class="
-              room.id === chatStore.activeRoomId
-                ? 'from-slate-400 to-slate-300'
-                : ''
-            "
-          >
-            <img
-              v-if="room.avatarUrl"
-              :src="room.avatarUrl"
-              :alt="room.name"
-              class="w-full h-full rounded-full object-cover"
-            />
-            <span v-else>{{ room.avatarInitial }}</span>
-          </div>
+          <span class="fd-avatar !w-11 !h-11 !text-[15px]">
+            <img v-if="room.avatarUrl" :src="room.avatarUrl" :alt="room.name" />
+            <template v-else>{{ room.avatarInitial }}</template>
+          </span>
           <span
             v-if="isRoomOnline(room)"
-            class="absolute bottom-[1px] right-[1px] w-[10px] h-[10px] rounded-full bg-green-500 border-2 border-white"
+            class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-fd-success border-2 border-fd-surface"
+            aria-label="Trực tuyến"
           />
         </div>
 
         <!-- Info -->
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <div class="flex items-center gap-1 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
               <i
                 v-if="room.isPinned"
-                class="fa-solid fa-thumbtack shrink-0 text-[10px] text-slate-500"
+                class="pi pi-thumbtack shrink-0 text-[10px] text-fd-champagne-ink"
+                aria-label="Đã ghim"
               />
               <span
-                class="text-sm text-slate-900 truncate"
-                :class="hasUnread(room) ? 'font-bold' : 'font-semibold'"
+                class="text-sm text-fd-ink truncate"
+                :class="hasUnread(room) ? 'font-semibold' : 'font-medium'"
                 >{{ room.name }}</span
               >
               <i
                 v-if="room.isMuted"
-                class="pi pi-bell-slash shrink-0 text-[10px] text-slate-400"
+                class="pi pi-bell-slash shrink-0 text-[10px] text-fd-muted"
+                aria-label="Đã tắt thông báo"
               />
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button
-                class="hidden group-hover:flex w-5 h-5 items-center justify-center rounded-full text-slate-400 hover:bg-white hover:text-slate-800 transition-colors"
-                aria-label="Conversation actions"
+                type="button"
+                class="hidden group-hover:flex group-focus-within:flex w-6 h-6 items-center justify-center rounded-full border-0 bg-transparent cursor-pointer text-fd-muted hover:bg-fd-surface hover:text-fd-ink transition-colors"
+                aria-label="Tuỳ chọn cuộc trò chuyện"
                 @click.stop="toggleRoomMenu($event, room)"
               >
-                <i class="pi pi-ellipsis-h text-[12px]" />
+                <i class="pi pi-ellipsis-h text-xs" />
               </button>
               <span
-                class="text-[11px]"
-                :class="hasUnread(room) ? 'text-slate-900 font-semibold' : 'text-slate-400'"
+                class="text-[11px] fd-num"
+                :class="hasUnread(room) ? 'text-fd-primary font-semibold' : 'text-fd-muted'"
                 >{{ formatChatTime(room.lastMessageAt) }}</span
               >
             </div>
           </div>
-          <div class="flex items-center justify-between gap-1 mt-0.5">
+          <div class="flex items-center justify-between gap-2 mt-0.5">
             <span
-              class="text-[12px] truncate"
-              :class="
-                hasUnread(room)
-                  ? 'text-slate-900 font-semibold'
-                  : 'text-slate-400'
-              "
-              style="max-width: 150px"
+              class="text-xs truncate"
+              :class="hasUnread(room) ? 'text-fd-ink font-medium' : 'text-fd-muted'"
             >
               {{ room.lastMessageSenderName ? `${room.lastMessageSenderName}: ` : "" }}{{ formatLastMessage(room.lastMessage) }}
             </span>
-            <Badge
+            <span
               v-if="room.unreadCount > 0"
-              :value="String(room.unreadCount > 99 ? '99+' : room.unreadCount)"
-              :severity="room.isMuted ? 'secondary' : 'danger'"
-              class="shrink-0 !rounded-full"
-              style="font-size: 10px; min-width: 18px; height: 18px"
-            />
+              class="shrink-0 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-semibold fd-num"
+              :class="
+                room.isMuted
+                  ? 'bg-fd-sunken text-fd-ink-2'
+                  : 'bg-fd-danger text-fd-surface'
+              "
+              :aria-label="`${room.unreadCount} tin chưa đọc`"
+              >{{ room.unreadCount > 99 ? "99+" : room.unreadCount }}</span
+            >
           </div>
         </div>
       </div>
 
       <!-- Tải thêm -->
       <div v-if="hasMore" class="py-3 text-center">
-        <i v-if="loadingMore" class="pi pi-spin pi-spinner text-slate-400 text-[13px]" />
-        <button
+        <i v-if="loadingMore" class="pi pi-spin pi-spinner text-fd-muted text-13" />
+        <Button
           v-else
-          class="text-[12px] text-slate-500 hover:text-slate-800"
+          label="Tải thêm"
+          text
+          size="small"
+          severity="secondary"
           @click="$emit('loadMore')"
-        >
-          Tải thêm
-        </button>
+        />
       </div>
 
       <!-- Empty -->
-      <div v-if="filteredRooms.length === 0" class="px-4 py-10 text-center">
-        <i class="pi pi-comments text-3xl mb-2 block text-slate-300" />
-        <p class="text-sm text-slate-400">
-          {{ search ? "Không tìm thấy kết quả" : "Chưa có cuộc trò chuyện" }}
-        </p>
-      </div>
+      <AppEmptyState
+        v-if="filteredRooms.length === 0"
+        icon="pi pi-comments"
+        :message="search ? 'Không tìm thấy kết quả' : 'Chưa có cuộc trò chuyện'"
+        :description="search ? 'Thử từ khoá khác.' : 'Bắt đầu nhắn tin với đồng nghiệp của bạn.'"
+      />
     </div>
     <Menu ref="roomMenu" :model="roomMenuItems" :popup="true" />
   </div>
@@ -244,6 +255,19 @@ const chatStore = useChatStore();
 const search = ref("");
 const activeTab = ref<"chat" | "group">("chat");
 const roomMenu = ref();
+const newMenu = ref();
+const newMenuItems = [
+  {
+    label: "Nhắn tin riêng",
+    icon: "pi pi-user",
+    command: () => emit("openNewDirect"),
+  },
+  {
+    label: "Tạo nhóm",
+    icon: "pi pi-users",
+    command: () => emit("openCreateGroup"),
+  },
+];
 const selectedRoom = ref<ChatRoom | null>(null);
 
 // Debounce search 300ms rồi emit cho parent gọi API
@@ -275,8 +299,8 @@ const roomMenuItems = computed(() => {
     {
       label: room.isPinned ? "Bỏ ghim" : "Ghim",
       icon: room.isPinned
-        ? "fa-solid fa-thumbtack-slash"
-        : "fa-solid fa-thumbtack",
+        ? "pi pi-eraser"
+        : "pi pi-thumbtack",
       command: () => emit("togglePin", room.id),
     },
     {

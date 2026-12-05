@@ -1,159 +1,153 @@
 <template>
   <div class="fd-page">
-    <!-- Header -->
     <AppPageHeader
       :title="branch?.name ?? 'Chi nhánh'"
-      :subtitle="`Thuộc: ${parentWorkspaceName}`"
-      :breadcrumb="`Workspaces / ${parentWorkspaceName}`"
+      :subtitle="branch?.slug ? `/${branch.slug}` : undefined"
+      breadcrumb="Chi nhánh"
       back
     >
       <Button
         v-if="canManage"
-        label="Sửa"
+        label="Sửa chi nhánh"
         icon="pi pi-pencil"
         severity="secondary"
         outlined
-        size="small"
         @click="openEditBranch"
       />
     </AppPageHeader>
 
-    <!-- Info row -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6" v-if="branch">
-      <div
-        class="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
+    <!-- Quan hệ: workspace tổng → chi nhánh -->
+    <nav
+      class="flex flex-wrap items-center gap-2 mb-6 text-13"
+      aria-label="Cấu trúc workspace"
+    >
+      <NuxtLink
+        :to="`/dashboard/workspaces/${workspaceId}`"
+        class="fd-badge fd-badge--neutral !h-7 !px-3 no-underline hover:border-fd-border-strong"
       >
-        <span
-          class="text-xs font-medium uppercase tracking-wider text-slate-400"
-          >Slug</span
-        >
-        <span class="flex items-center text-sm font-semibold text-slate-900">{{
-          branch.slug ?? "—"
-        }}</span>
-      </div>
-      <div
-        class="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
-      >
-        <span
-          class="text-xs font-medium uppercase tracking-wider text-slate-400"
-          >Cấp độ</span
-        >
-        <span class="flex items-center text-sm font-semibold text-slate-900"
-          ><Tag value="Chi nhánh" severity="warn"
-        /></span>
-      </div>
-      <div
-        class="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
-      >
-        <span
-          class="text-xs font-medium uppercase tracking-wider text-slate-400"
-          >Trạng thái</span
-        >
-        <span class="flex items-center text-sm font-semibold text-slate-900">
-          <Tag
-            :value="branch.isActive ? 'Hoạt động' : 'Đã tắt'"
-            :severity="branch.isActive ? 'success' : 'secondary'"
-          />
-        </span>
-      </div>
-    </div>
+        <i class="pi pi-briefcase text-[11px]" aria-hidden="true" />
+        {{ parentWorkspaceName }}
+      </NuxtLink>
+      <i class="pi pi-angle-right text-[10px] text-fd-disabled" aria-hidden="true" />
+      <span class="fd-badge fd-badge--sage !h-7 !px-3">
+        <i class="pi pi-sitemap text-[11px]" aria-hidden="true" />
+        {{ branch?.name ?? "Chi nhánh" }}
+      </span>
+    </nav>
 
-    <!-- ======================== NHÂN VIÊN CHI NHÁNH ======================== -->
-    <Card>
-      <template #header>
-        <div class="flex items-center justify-between px-6 pt-5 pb-0">
-          <div>
-            <h2 class="text-base font-semibold" style="color: #0f172a">
-              Nhân viên chi nhánh
-            </h2>
-            <p class="text-sm mt-0.5" style="color: #64748b">
-              Danh sách nhân viên được phân bổ vào chi nhánh này
-            </p>
-          </div>
-          <Button
-            v-if="canManage"
-            label="Thêm nhân viên"
-            icon="pi pi-user-plus"
-            size="small"
-            class="!px-5 !text-sm"
-            @click="openAddMember"
-          />
+    <dl v-if="branch" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+      <div class="fd-meta-tile border border-fd-border">
+        <dt class="fd-eyebrow">Slug</dt>
+        <dd class="mt-2 text-sm font-semibold text-fd-ink">
+          {{ branch.slug ?? "—" }}
+        </dd>
+      </div>
+      <div class="fd-meta-tile border border-fd-border">
+        <dt class="fd-eyebrow">Nhân viên</dt>
+        <dd class="mt-1 fd-serif fd-num text-2xl text-fd-ink">
+          {{ members.length }}
+        </dd>
+      </div>
+      <div class="fd-meta-tile border border-fd-border">
+        <dt class="fd-eyebrow">Trạng thái</dt>
+        <dd class="mt-2">
+          <AppStatusTag :active="!!branch.isActive" />
+        </dd>
+      </div>
+    </dl>
+
+    <section class="fd-card">
+      <div class="fd-card-header flex items-center justify-between gap-3">
+        <div>
+          <h2 class="fd-card-title">Nhân viên chi nhánh</h2>
+          <p class="fd-card-desc">Nhân viên được phân bổ vào chi nhánh này</p>
         </div>
-      </template>
-      <template #content>
+        <Button
+          v-if="canManage"
+          label="Thêm nhân viên"
+          icon="pi pi-user-plus"
+          size="small"
+          @click="openAddMember"
+        />
+      </div>
+      <div class="overflow-x-auto">
         <DataTable
           :value="members"
           :loading="loadingMembers"
           data-key="id"
-          striped-rows
+          row-hover
+          table-style="min-width: 600px"
         >
           <Column header="Nhân viên">
             <template #body="{ data }">
               <div class="flex items-center gap-3">
-                <div
-                  class="flex items-center justify-center rounded-full font-semibold text-xs shrink-0"
-                  style="
-                    width: 34px;
-                    height: 34px;
-                    background-color: #e2e8f0;
-                    color: #475569;
-                  "
-                >
-                  {{ data.fullName?.charAt(0).toUpperCase() }}
-                </div>
-                <div>
-                  <p class="text-sm font-medium" style="color: #0f172a">
+                <span class="fd-avatar">{{
+                  data.fullName?.charAt(0).toUpperCase()
+                }}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-fd-ink truncate">
                     {{ data.fullName }}
                   </p>
-                  <p class="text-xs" style="color: #94a3b8">{{ data.email }}</p>
+                  <p class="text-xs text-fd-muted truncate">{{ data.email }}</p>
                 </div>
               </div>
             </template>
           </Column>
-          <Column header="Vai trò" style="width: 130px">
+          <Column header="Vai trò" style="width: 140px">
             <template #body="{ data }">
-              <Tag
-                :value="data.roleName ?? data.roleCode"
-                :severity="data.roleCode === 'ADMIN' ? 'warn' : 'info'"
-              />
+              <AppRoleBadge :code="data.roleCode" :label="data.roleName" />
             </template>
           </Column>
-          <Column header="Trạng thái" style="width: 150px">
+          <Column header="Trạng thái" style="width: 140px">
             <template #body="{ data }">
-              <Tag
-                :value="data.isActive ? 'Hoạt động' : 'Ngưng hoạt động'"
-                :severity="data.isActive ? 'success' : 'danger'"
-              />
+              <span
+                :class="[
+                  'fd-badge',
+                  data.isActive ? 'fd-badge--success' : 'fd-badge--danger',
+                ]"
+              >
+                <span class="fd-dot" aria-hidden="true" />
+                {{ data.isActive ? "Hoạt động" : "Đã khoá" }}
+              </span>
             </template>
           </Column>
-          <Column v-if="canManage" header="Hành động" style="width: 100px">
+          <Column v-if="canManage" header="" style="width: 110px">
             <template #body="{ data }">
-              <div class="flex items-center gap-1">
+              <div class="flex items-center justify-end gap-1">
                 <ToggleSwitch
                   v-model="data.isActive"
+                  :aria-label="data.isActive ? 'Khoá tại chi nhánh' : 'Mở tại chi nhánh'"
                   @update:model-value="toggleMember(data)"
                 />
                 <Button
                   icon="pi pi-trash"
                   text
                   rounded
-                  size="small"
                   severity="danger"
-                  v-tooltip.top="'Xóa khỏi chi nhánh'"
+                  aria-label="Xoá khỏi chi nhánh"
+                  v-tooltip.top="'Xoá khỏi chi nhánh'"
                   @click="confirmRemoveMember(data)"
                 />
               </div>
             </template>
           </Column>
           <template #empty>
-            <div class="text-center py-8 text-surface-400">
-              <i class="pi pi-users text-3xl mb-2 block" />
-              Chưa có nhân viên nào
-            </div>
+            <AppEmptyState
+              icon="pi pi-users"
+              message="Chưa có nhân viên nào"
+              description="Phân bổ thành viên của workspace tổng vào chi nhánh này."
+            >
+              <Button
+                v-if="canManage"
+                label="Thêm nhân viên"
+                icon="pi pi-user-plus"
+                @click="openAddMember"
+              />
+            </AppEmptyState>
           </template>
         </DataTable>
-      </template>
-    </Card>
+      </div>
+    </section>
 
     <WorkspaceBranchEdit
       v-model:visible="showEditDialog"

@@ -3,248 +3,224 @@
     v-model:visible="drawerVisible"
     position="right"
     :header="editingCustomer ? 'Sửa khách hàng' : 'Thêm khách hàng'"
-    class="!w-full md:!w-[520px]"
+    class="!w-full md:!w-[560px]"
+    :pt="{ content: { class: '!p-0 flex flex-col' } }"
   >
-    <form class="flex flex-col gap-4" @submit.prevent="$emit('submit')">
+    <form class="flex flex-col flex-1 min-h-0" @submit.prevent="$emit('submit')">
+      <!-- Tabs -->
       <div
         v-if="editingCustomer"
-        class="grid grid-cols-2 rounded-lg bg-slate-100 p-1"
+        class="flex gap-1 px-6 border-b border-fd-border"
+        role="tablist"
       >
         <button
+          v-for="t in [
+            { key: 'info', label: 'Thông tin' },
+            { key: 'history', label: 'Lịch sử hoạt động' },
+          ]"
+          :key="t.key"
           type="button"
-          class="rounded-md px-3 py-2 text-sm font-semibold transition"
+          role="tab"
+          :aria-selected="activeTab === t.key"
+          class="relative h-11 px-3 text-sm font-medium bg-transparent border-0 cursor-pointer transition-colors duration-fast"
           :class="
-            activeTab === 'info'
-              ? 'bg-white text-slate-950 shadow-sm'
-              : 'text-slate-500 hover:text-slate-800'
+            activeTab === t.key
+              ? 'text-fd-primary'
+              : 'text-fd-muted hover:text-fd-ink'
           "
-          @click="activeTab = 'info'"
+          @click="activeTab = t.key as 'info' | 'history'"
         >
-          Thông tin
-        </button>
-        <button
-          type="button"
-          class="rounded-md px-3 py-2 text-sm font-semibold transition"
-          :class="
-            activeTab === 'history'
-              ? 'bg-white text-slate-950 shadow-sm'
-              : 'text-slate-500 hover:text-slate-800'
-          "
-          @click="activeTab = 'history'"
-        >
-          Lịch sử gần đây
+          {{ t.label }}
+          <span
+            v-if="activeTab === t.key"
+            class="absolute left-3 right-3 -bottom-px h-0.5 rounded-full bg-fd-primary"
+            aria-hidden="true"
+          />
         </button>
       </div>
 
+      <div class="flex-1 overflow-y-auto px-6 py-5">
+        <div v-show="!editingCustomer || activeTab === 'info'">
+          <!-- Liên hệ -->
+          <section class="fd-form-section">
+            <h3 class="fd-form-section__title">Thông tin liên hệ</h3>
+            <div class="grid grid-cols-1 gap-4">
+              <div class="fd-field">
+              <label class="fd-label">Họ tên <span class="text-fd-danger" aria-hidden="true">*</span></label>
+              <InputText v-model="form.name" fluid placeholder="Nguyễn Văn A" :invalid="Boolean(errors.name)" />
+              <small v-if="errors.name" class="fd-error">{{ errors.name }}</small>
+            </div>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="fd-field">
+              <label class="fd-label">Số điện thoại <span class="text-fd-danger" aria-hidden="true">*</span></label>
+              <InputText v-model="form.phone" fluid placeholder="09xx xxx xxx" :invalid="Boolean(errors.phone)" inputmode="tel" />
+              <small v-if="errors.phone" class="fd-error">{{ errors.phone }}</small>
+            </div>
+                <div class="fd-field">
+              <label class="fd-label">Email</label>
+              <InputText v-model="form.email" fluid placeholder="email@congty.vn" :invalid="Boolean(errors.email)" inputmode="email" />
+              <small v-if="errors.email" class="fd-error">{{ errors.email }}</small>
+            </div>
+              </div>
+              <div class="fd-field">
+              <label class="fd-label">Địa chỉ</label>
+              <InputText v-model="form.address" fluid placeholder="Số nhà, đường, quận/huyện" />
+            </div>
+            </div>
+          </section>
+
+          <!-- Phân bổ -->
+          <section class="fd-form-section">
+            <h3 class="fd-form-section__title">Phân bổ</h3>
+            <div class="grid grid-cols-1 gap-4">
+              <div v-if="canUseWorkspaceSelect" class="fd-field">
+                <label class="fd-label">Workspace tổng <span class="text-fd-danger" aria-hidden="true">*</span></label>
+                <Select
+                  v-model="form.workspaceId"
+                  :options="workspaceOptions"
+                  option-label="name"
+                  option-value="id"
+                  placeholder="Chọn workspace"
+                  fluid
+                  :invalid="Boolean(errors.workspaceId)"
+                  @change="$emit('workspace-change')"
+                />
+                <small v-if="errors.workspaceId" class="fd-error">{{ errors.workspaceId }}</small>
+              </div>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="fd-field">
+                  <label class="fd-label">Chi nhánh <span class="text-fd-danger" aria-hidden="true">*</span></label>
+                  <Select
+                    v-model="form.branchId"
+                    :options="formBranchOptions"
+                    option-label="name"
+                    option-value="id"
+                    placeholder="Chọn chi nhánh"
+                    fluid
+                    :invalid="Boolean(errors.branchId)"
+                    @change="$emit('branch-change')"
+                  />
+                  <small v-if="errors.branchId" class="fd-error">{{ errors.branchId }}</small>
+                </div>
+                <div class="fd-field">
+                  <label class="fd-label">Người phụ trách</label>
+                  <Select
+                    v-model="form.assignedUserId"
+                    :options="memberOptions"
+                    option-label="fullName"
+                    option-value="userId"
+                    placeholder="Chưa phân công"
+                    show-clear
+                    fluid
+                  />
+                </div>
+              </div>
+              <AppInlineAlert v-if="willMoveOutOfVisibleBranch" severity="warn">
+                Sau khi chuyển sang chi nhánh khác, bạn có thể không còn thấy
+                khách hàng này.
+              </AppInlineAlert>
+            </div>
+          </section>
+
+          <!-- Phân loại -->
+          <section class="fd-form-section">
+            <h3 class="fd-form-section__title">Phân loại</h3>
+            <div class="grid grid-cols-1 gap-4">
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="fd-field">
+                  <label class="fd-label">Trạng thái</label>
+                  <Select
+                    v-model="form.status"
+                    :options="statusOptions"
+                    option-label="label"
+                    option-value="value"
+                    fluid
+                  />
+                </div>
+                <div class="fd-field">
+              <label class="fd-label">Nguồn</label>
+              <InputText v-model="form.source" fluid placeholder="Facebook, Zalo…" />
+            </div>
+              </div>
+              <div class="fd-field">
+                <label class="fd-label">Tag</label>
+                <MultiSelect
+                  v-model="form.tagIds"
+                  :options="formTags"
+                  option-label="name"
+                  option-value="id"
+                  display="chip"
+                  placeholder="Chọn tag"
+                  fluid
+                >
+                  <template #option="{ option }">
+                    <span class="flex items-center gap-2">
+                      <span
+                        class="w-2 h-2 rounded-full"
+                        :style="{ backgroundColor: option.color }"
+                        aria-hidden="true"
+                      />
+                      {{ option.name }}
+                    </span>
+                  </template>
+                </MultiSelect>
+              </div>
+              <div class="fd-field">
+                <label class="fd-label">Ghi chú</label>
+                <Textarea
+                  v-model="form.note"
+                  rows="4"
+                  fluid
+                  auto-resize
+                  placeholder="Nhu cầu, lịch hẹn, lưu ý khi liên hệ…"
+                />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Lịch sử: timeline -->
+        <div v-if="editingCustomer" v-show="activeTab === 'history'">
+          <ol v-if="activities.length" class="relative ml-2 border-l border-fd-border" role="list">
+            <li v-for="item in activities" :key="item.id" class="relative pl-6 pb-5 last:pb-0">
+              <span
+                class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-fd-surface border-2 border-fd-primary"
+                aria-hidden="true"
+              />
+              <p class="text-sm text-fd-ink leading-relaxed">{{ item.description }}</p>
+              <p class="mt-1 text-xs text-fd-muted">
+                {{ item.actorName }}<template v-if="item.createdAt">
+                  · {{ formatDateTime(item.createdAt) }}</template
+                >
+              </p>
+            </li>
+          </ol>
+          <AppEmptyState
+            v-else
+            icon="pi pi-history"
+            message="Chưa có lịch sử"
+            description="Các thay đổi về khách hàng này sẽ được ghi lại tại đây."
+          />
+        </div>
+      </div>
+
+      <!-- Footer cố định -->
       <div
-        v-show="!editingCustomer || activeTab === 'info'"
-        class="flex flex-col gap-4"
+        class="flex justify-end gap-2 px-6 py-4 border-t border-fd-border bg-fd-surface"
       >
-        <div class="grid grid-cols-1 gap-3">
-        <div>
-          <label
-            class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-            >Họ tên <span class="text-red-600">*</span></label
-          >
-          <InputText
-            v-model="form.name"
-            class="w-full"
-            :invalid="Boolean(errors.name)"
-          />
-          <small v-if="errors.name" class="mt-1 block text-xs text-red-600">
-            {{ errors.name }}
-          </small>
-        </div>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label
-              class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-              >Số điện thoại <span class="text-red-600">*</span></label
-            >
-            <InputText
-              v-model="form.phone"
-              class="w-full"
-              :invalid="Boolean(errors.phone)"
-              inputmode="tel"
-            />
-            <small v-if="errors.phone" class="mt-1 block text-xs text-red-600">
-              {{ errors.phone }}
-            </small>
-          </div>
-          <div>
-            <label
-              class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-              >Email</label
-            >
-            <InputText
-              v-model="form.email"
-              class="w-full"
-              :invalid="Boolean(errors.email)"
-              inputmode="email"
-            />
-            <small v-if="errors.email" class="mt-1 block text-xs text-red-600">
-              {{ errors.email }}
-            </small>
-          </div>
-        </div>
-        <div>
-          <label
-            class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-            >Địa chỉ</label
-          >
-          <InputText v-model="form.address" class="w-full" />
-        </div>
-      </div>
-
-      <Divider />
-
-      <div class="grid grid-cols-1 gap-3">
-        <div v-if="canUseWorkspaceSelect">
-          <label
-            class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-            >Workspace tổng <span class="text-red-600">*</span></label
-          >
-          <Select
-            v-model="form.workspaceId"
-            :options="workspaceOptions"
-            option-label="name"
-            option-value="id"
-            class="w-full"
-            :invalid="Boolean(errors.workspaceId)"
-            @change="$emit('workspace-change')"
-          />
-          <small
-            v-if="errors.workspaceId"
-            class="mt-1 block text-xs text-red-600"
-          >
-            {{ errors.workspaceId }}
-          </small>
-        </div>
-        <div>
-          <label
-            class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-            >Chi nhánh <span class="text-red-600">*</span></label
-          >
-          <Select
-            v-model="form.branchId"
-            :options="formBranchOptions"
-            option-label="name"
-            option-value="id"
-            class="w-full"
-            :invalid="Boolean(errors.branchId)"
-            @change="$emit('branch-change')"
-          />
-          <small v-if="errors.branchId" class="mt-1 block text-xs text-red-600">
-            {{ errors.branchId }}
-          </small>
-          <small
-            v-if="willMoveOutOfVisibleBranch"
-            class="mt-1.5 block text-amber-700"
-          >
-            Sau khi chuyển sang chi nhánh khác, bạn có thể không còn thấy khách
-            hàng này.
-          </small>
-        </div>
-        <div>
-          <label
-            class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-            >Người phụ trách</label
-          >
-          <Select
-            v-model="form.assignedUserId"
-            :options="memberOptions"
-            option-label="fullName"
-            option-value="userId"
-            placeholder="Chưa gán"
-            show-clear
-            class="w-full"
-          />
-        </div>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label
-              class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-              >Trạng thái</label
-            >
-            <Select
-              v-model="form.status"
-              :options="statusOptions"
-              option-label="label"
-              option-value="value"
-              class="w-full"
-            />
-          </div>
-          <div>
-            <label
-              class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-              >Nguồn</label
-            >
-            <InputText
-              v-model="form.source"
-              class="w-full"
-              placeholder="Facebook, Zalo..."
-            />
-          </div>
-        </div>
-        <div>
-          <label
-            class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-            >Tags</label
-          >
-          <MultiSelect
-            v-model="form.tagIds"
-            :options="formTags"
-            option-label="name"
-            option-value="id"
-            display="chip"
-            class="w-full"
-          />
-        </div>
-        <div>
-          <label
-            class="mb-1.5 block text-xs font-semibold uppercase text-slate-500"
-            >Ghi chú</label
-          >
-          <Textarea v-model="form.note" rows="4" class="w-full" auto-resize />
-        </div>
-      </div>
-      </div>
-
-      <div
-        v-if="editingCustomer"
-        v-show="activeTab === 'history'"
-        class="min-h-40"
-      >
-        <div v-if="activities.length">
-        <p class="mb-2 text-xs font-bold uppercase text-slate-500">
-          Lịch sử gần đây
-        </p>
-        <div
-          v-for="item in activities"
-          :key="item.id"
-          class="flex justify-between gap-3 border-b border-slate-100 py-2 text-[13px] text-slate-900"
-        >
-          <span>{{ item.description }}</span>
-          <small class="text-slate-400">{{ item.actorName }}</small>
-        </div>
-        </div>
-        <div
-          v-else
-          class="flex min-h-40 items-center justify-center rounded-lg border border-dashed border-slate-200 text-sm text-slate-400"
-        >
-          Chưa có lịch sử
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
         <Button
-          label="Hủy"
+          label="Huỷ"
           severity="secondary"
-          text
+          outlined
           type="button"
           @click="drawerVisible = false"
         />
-        <Button label="Lưu" icon="pi pi-save" type="submit" :loading="saving" />
+        <Button
+          :label="editingCustomer ? 'Lưu thay đổi' : 'Thêm khách hàng'"
+          icon="pi pi-check"
+          type="submit"
+          :loading="saving"
+        />
       </div>
     </form>
   </Drawer>

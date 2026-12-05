@@ -5,7 +5,7 @@
       v-if="message.type === 'SYSTEM'"
       class="flex justify-center py-1.5 px-4"
     >
-      <span class="text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-500">
+      <span class="text-xs px-3 py-1 text-fd-muted text-center">
         {{ message.content }}
       </span>
     </div>
@@ -28,7 +28,7 @@
       >
         <div
           v-if="isLastInGroup"
-          class="w-[30px] h-[30px] rounded-full bg-gradient-to-br from-slate-700 to-slate-500 text-white text-[11px] font-semibold flex items-center justify-center"
+          class="w-[30px] h-[30px] rounded-full overflow-hidden bg-fd-sage-200 text-fd-primary text-[11px] font-semibold flex items-center justify-center"
         >
           <img
             v-if="senderAvatarUrl && !avatarError"
@@ -43,13 +43,13 @@
 
       <!-- Bubble group -->
       <div
-        class="flex flex-col max-w-[360px]"
+        class="flex flex-col max-w-[min(420px,78%)]"
         :class="isMine ? 'items-end' : 'items-start'"
       >
         <!-- Sender name — chỉ ở bubble đầu group, không phải tin của mình -->
         <span
           v-if="showSenderName && !isMine && isFirstInGroup"
-          class="text-[11px] font-semibold text-slate-500 mb-1 px-1"
+          class="text-xs font-medium text-fd-muted mb-1 px-1"
         >
           {{ message.senderName }}
         </span>
@@ -60,7 +60,7 @@
         >
           <div
             v-if="!message.isRecalled"
-            class="absolute top-1/2 z-10 flex -translate-y-1/2 items-center gap-1 opacity-0 transition-opacity group-hover/message:opacity-100"
+            class="absolute top-1/2 z-10 flex -translate-y-1/2 items-center gap-1 opacity-0 transition-opacity group-hover/message:opacity-100 focus-within:opacity-100"
             :class="
               isMine
                 ? 'right-full mr-2 flex-row-reverse'
@@ -68,50 +68,55 @@
             "
           >
             <button
-              class="w-7 h-7 rounded-full bg-white shadow-sm border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+              type="button"
+              aria-label="Trả lời"
+              class="fd-msg-action"
               @click="$emit('reply', message)"
             >
-              <i class="pi pi-reply" style="font-size: 11px" />
+              <i class="pi pi-reply text-[11px]" aria-hidden="true" />
             </button>
             <button
               v-if="isMine && message.type === 'TEXT'"
-              class="w-7 h-7 rounded-full bg-white shadow-sm border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+              type="button"
+              aria-label="Sửa tin nhắn"
+              class="fd-msg-action"
               @click="$emit('edit', message)"
             >
-              <i class="pi pi-pencil" style="font-size: 11px" />
+              <i class="pi pi-pencil text-[11px]" aria-hidden="true" />
             </button>
             <button
               v-if="isMine"
-              class="w-7 h-7 rounded-full bg-white shadow-sm border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+              type="button"
+              aria-label="Thu hồi tin nhắn"
+              class="fd-msg-action hover:!bg-fd-danger-bg hover:!text-fd-danger"
               @click="$emit('recall', message)"
             >
-              <i class="pi pi-undo" style="font-size: 11px" />
+              <i class="pi pi-undo text-[11px]" aria-hidden="true" />
             </button>
           </div>
 
           <!-- Recalled -->
           <div
             v-if="message.isRecalled"
-            class="px-3.5 py-2 border border-slate-300 text-slate-500 text-sm italic min-w-0"
+            class="px-3.5 py-2 border border-dashed border-fd-border-strong text-fd-muted text-sm italic min-w-0"
             :class="bubbleShapeClass"
           >
-            <p class="text-sm italic opacity-50">Tin nhắn đã được thu hồi</p>
+            <p class="text-sm italic">Tin nhắn đã được thu hồi</p>
           </div>
 
           <!-- IMAGE -->
           <div v-else-if="message.type === 'IMAGE'">
             <div
               v-if="resolvedUrl === null"
-              class="w-[200px] h-[150px] bg-slate-200 animate-pulse"
+              class="w-[200px] h-[150px] fd-skeleton"
               :class="imgBorderClass"
             />
             <img
               v-else-if="!imgError"
               :src="resolvedUrl"
               :alt="message.fileName ?? 'ảnh'"
-              class="block cursor-pointer object-cover"
+              class="block cursor-pointer object-cover max-w-[260px] max-h-[300px] min-w-[80px]"
               :class="imgBorderClass"
-              style="max-width: 260px; max-height: 300px; min-width: 80px"
               @click="lightboxUrl = resolvedUrl"
               @error="imgError = true"
             />
@@ -120,7 +125,7 @@
               class="flex items-center gap-2 px-3 py-2 text-slate-500 text-xs bg-slate-100"
               :class="imgBorderClass"
             >
-              <i class="pi pi-image" style="font-size: 13px" />
+              <i class="pi pi-image text-13" aria-hidden="true" />
               <span>Không tải được ảnh</span>
             </div>
           </div>
@@ -135,17 +140,17 @@
             :class="[
               bubbleShapeClass,
               isMine
-                ? 'bg-slate-900 text-white'
-                : 'bg-white text-slate-900 border border-slate-200 shadow-sm',
+                ? 'bg-fd-primary text-fd-on-primary'
+                : 'bg-fd-subtle text-fd-ink border border-fd-border',
             ]"
           >
             <div
               class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-              :class="isMine ? 'bg-white/10' : 'bg-slate-100'"
+              :class="isMine ? 'bg-fd-on-primary/15' : 'bg-fd-surface'"
             >
               <i
                 class="pi pi-file text-[16px]"
-                :class="isMine ? 'text-white' : 'text-slate-600'"
+                :class="isMine ? 'text-fd-on-primary' : 'text-fd-ink-2'"
               />
             </div>
             <div class="min-w-0">
@@ -161,21 +166,19 @@
 
           <!-- VIDEO -->
           <div
-            class="overflow-hidden"
+            class="overflow-hidden max-w-[260px]"
             :class="imgBorderClass"
-            style="max-width: 260px"
             v-else-if="message.type === 'VIDEO'"
           >
             <video
               v-if="resolvedUrl"
               :src="resolvedUrl"
               controls
-              class="block max-w-full"
-              style="max-height: 260px"
+              class="block max-w-full max-h-[260px]"
             />
             <div
               v-else
-              class="w-[200px] h-[120px] bg-slate-200 animate-pulse"
+              class="w-[200px] h-[120px] fd-skeleton"
             />
           </div>
 
@@ -186,8 +189,8 @@
             :class="[
               bubbleShapeClass,
               isMine
-                ? 'bg-slate-900'
-                : 'bg-white border border-slate-200 shadow-sm',
+                ? 'bg-fd-primary'
+                : 'bg-fd-subtle border border-fd-border',
             ]"
           >
             <audio
@@ -198,7 +201,7 @@
             />
             <div
               v-else
-              class="w-[200px] h-8 bg-white/20 animate-pulse rounded"
+              class="w-[200px] h-8 fd-skeleton"
             />
           </div>
 
@@ -209,8 +212,8 @@
             :class="[
               bubbleShapeClass,
               isMine
-                ? 'bg-slate-900 text-white'
-                : 'bg-white text-slate-900 border border-slate-200 shadow-sm',
+                ? 'bg-fd-primary text-fd-on-primary'
+                : 'bg-fd-subtle text-fd-ink border border-fd-border',
             ]"
           >
             <div
@@ -220,8 +223,8 @@
               class="mb-1.5 flex cursor-pointer items-center gap-2 overflow-hidden rounded-[10px] border-l-[3px] px-2 py-1.5 text-xs transition-colors"
               :class="
                 isMine
-                  ? 'border-blue-400 bg-white/10 text-white/80 hover:bg-white/15'
-                  : 'border-blue-500 bg-slate-100 text-slate-500 hover:bg-slate-200'
+                  ? 'border-fd-on-primary/60 bg-fd-on-primary/10 text-fd-on-primary/80 hover:bg-fd-on-primary/15'
+                  : 'border-fd-primary bg-fd-surface text-fd-muted hover:bg-fd-sunken'
               "
               @click="emit('jumpToMessage', message.replyTo.id)"
               @keydown.enter.prevent="emit('jumpToMessage', message.replyTo.id)"
@@ -231,24 +234,24 @@
                 v-if="replyPreviewImageUrl"
                 :src="replyPreviewImageUrl"
                 alt="Ảnh được trả lời"
-                class="h-9 w-10 shrink-0 rounded object-cover bg-white"
+                class="h-9 w-10 shrink-0 rounded object-cover bg-fd-surface"
               />
               <div
                 v-else-if="message.replyTo.type !== 'TEXT'"
-                class="h-9 w-10 shrink-0 rounded bg-white flex items-center justify-center text-slate-500"
+                class="h-9 w-10 shrink-0 rounded bg-fd-surface flex items-center justify-center text-fd-muted"
               >
                 <i :class="replyPreviewIcon" />
               </div>
               <div class="min-w-0">
                 <p
                   class="truncate font-semibold"
-                  :class="isMine ? 'text-white' : 'text-slate-700'"
+                  :class="isMine ? 'text-fd-on-primary' : 'text-fd-ink'"
                 >
                   {{ message.replyTo.senderName }}
                 </p>
                 <p
                   class="mt-0.5 truncate"
-                  :class="isMine ? 'text-white/70' : 'text-slate-500'"
+                  :class="isMine ? 'text-fd-on-primary/75' : 'text-fd-muted'"
                 >
                   {{ replyPreviewText }}
                 </p>
@@ -265,7 +268,7 @@
             <div
               v-for="receipt in readReceipts.slice(0, 5)"
               :key="receipt.userId"
-              class="flex h-[18px] w-[18px] items-center justify-center overflow-hidden rounded-full border border-white bg-slate-400 text-[8px] text-white"
+              class="flex h-[18px] w-[18px] items-center justify-center overflow-hidden rounded-full border border-fd-surface bg-fd-sage-300 text-[8px] text-fd-ink"
               :title="receipt.fullName"
             >
               <img
@@ -281,12 +284,12 @@
 
         <!-- Timestamp — chỉ hiện ở bubble cuối group -->
         <div v-if="isLastInGroup" class="flex items-center gap-1 mt-1 px-1">
-          <span class="text-[10px] text-slate-400">{{
+          <span class="text-[11px] text-fd-muted fd-num">{{
             formatMessageTime(message.createdAt)
           }}</span>
           <span
             v-if="message.isEdited && !message.isRecalled"
-            class="text-[10px] text-slate-400"
+            class="text-[11px] text-fd-muted"
           >
             · đã chỉnh sửa
           </span>
@@ -302,13 +305,16 @@
         @click.self="lightboxUrl = null"
       >
         <button
-          class="absolute top-4 right-4 text-white w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
+          type="button"
+          aria-label="Đóng ảnh"
+          class="absolute top-4 right-4 text-white w-10 h-10 flex items-center justify-center rounded-full hover:bg-fd-surface/10 transition-colors"
           @click="lightboxUrl = null"
         >
           <i class="pi pi-times text-xl" />
         </button>
         <img
           :src="lightboxUrl"
+          alt="Ảnh phóng to"
           class="max-w-[90vw] max-h-[90vh] rounded-lg object-contain"
         />
       </div>
@@ -506,8 +512,8 @@ function formatFileSize(bytes?: number | null): string {
 
   18%,
   70% {
-    background: rgba(59, 130, 246, 0.1);
-    box-shadow: inset 0 0 0 2px rgba(59, 130, 246, 0.35);
+    background: rgb(var(--fd-sage-200) / 0.45);
+    box-shadow: inset 0 0 0 2px rgb(var(--fd-primary) / 0.35);
   }
 }
 </style>

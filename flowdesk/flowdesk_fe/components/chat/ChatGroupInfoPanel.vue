@@ -1,13 +1,12 @@
 <template>
   <div
-    class="flex flex-col h-full bg-white border-l border-slate-100 overflow-y-auto chat-messages-area"
-    style="width: 300px"
+    class="flex flex-col h-full w-full bg-fd-surface border-l border-fd-border overflow-y-auto chat-messages-area"
   >
     <!-- Hero -->
     <div class="flex flex-col items-center px-5 pt-6 pb-4 shrink-0">
       <!-- Avatar -->
       <div
-        class="w-[68px] h-[68px] rounded-full bg-gradient-to-br from-slate-700 to-slate-500 text-white text-2xl font-bold flex items-center justify-center relative"
+        class="w-[68px] h-[68px] rounded-full bg-fd-sage-200 text-fd-primary text-2xl font-bold flex items-center justify-center relative"
       >
         <img
           v-if="room.avatarUrl"
@@ -17,10 +16,10 @@
         />
         <span v-else>{{ room.avatarInitial }}</span>
         <span
-          class="absolute bottom-0.5 right-0.5 w-[13px] h-[13px] rounded-full bg-green-400 border-2 border-white"
+          class="absolute bottom-0.5 right-0.5 w-[13px] h-[13px] rounded-full bg-fd-success border-2 border-fd-surface"
         />
         <button
-          class="absolute inset-0 rounded-full bg-slate-950/0 hover:bg-slate-950/35 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
+          class="absolute inset-0 rounded-full bg-black/0 hover:bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
           :disabled="updatingAvatar"
           @click="avatarInputRef?.click()"
         >
@@ -42,8 +41,8 @@
       >
         <input
           v-model="newName"
-          class="text-[14px] font-bold text-slate-900 text-center border-0 border-b-2 border-slate-900 outline-none bg-transparent pb-0.5"
-          style="width: 150px"
+          class="w-[150px] text-sm font-semibold text-fd-ink text-center border-0 border-b-2 border-fd-primary outline-none bg-transparent pb-0.5"
+          aria-label="Tên nhóm"
           @keydown.enter="saveName"
           @keydown.esc="cancelEditName"
           autofocus
@@ -52,7 +51,7 @@
           class="w-6 h-6 rounded-full flex items-center justify-center hover:bg-slate-100"
           @click="saveName"
         >
-          <i class="pi pi-check text-[10px] text-green-500" />
+          <i class="pi pi-check text-[10px] text-fd-success" />
         </button>
         <button
           class="w-6 h-6 rounded-full flex items-center justify-center hover:bg-slate-100"
@@ -129,7 +128,7 @@
           class="group relative flex items-center gap-3 px-2 py-2.5 rounded-xl hover:bg-slate-50 transition-colors"
         >
           <div
-            class="w-9 h-9 rounded-full bg-gradient-to-br from-slate-700 to-slate-500 text-white text-[12px] font-bold flex items-center justify-center shrink-0 overflow-hidden"
+            class="w-9 h-9 rounded-full bg-fd-sage-200 text-fd-primary text-[12px] font-bold flex items-center justify-center shrink-0 overflow-hidden"
           >
             <img
               v-if="m.avatarUrl"
@@ -164,7 +163,7 @@
           </button>
           <div
             v-if="openMemberMenuId === m.userId"
-            class="absolute right-2 top-10 z-10 w-36 rounded-lg border border-slate-100 bg-white shadow-lg py-1"
+            class="absolute right-2 top-10 z-10 w-36 rounded-lg border border-slate-100 bg-fd-surface shadow-lg py-1"
           >
             <button
               class="w-full flex items-center gap-2 px-3 py-2 text-left text-[12px] font-medium text-red-500 hover:bg-red-50"
@@ -215,7 +214,7 @@
       >
       <div class="flex items-center gap-2.5 px-2 py-2 rounded-xl bg-slate-50">
         <div
-          class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0"
+          class="w-8 h-8 rounded-full bg-fd-sage-200 text-fd-primary text-[11px] font-bold flex items-center justify-center shrink-0"
         >
           <img
             v-if="directPeer?.avatarUrl ?? room.avatarUrl"
@@ -262,7 +261,7 @@
           class="flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-slate-50 transition-colors cursor-default"
         >
           <div
-            class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0"
+            class="w-8 h-8 rounded-full bg-fd-sage-200 text-fd-primary text-[11px] font-bold flex items-center justify-center shrink-0"
           >
             <img
               v-if="m.avatarUrl"
@@ -312,7 +311,7 @@
           class="h-7 rounded-md text-[11px] font-medium transition-colors"
           :class="
             activeSharedTab === tab.key
-              ? 'bg-white text-slate-900 shadow-sm'
+              ? 'bg-fd-surface text-slate-900 shadow-sm'
               : 'text-slate-500 hover:text-slate-700'
           "
           @click="activeSharedTab = tab.key"

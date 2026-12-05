@@ -1,53 +1,48 @@
 <template>
   <div class="fd-auth-card">
-    <div class="text-center pt-10 px-8 pb-2">
-      <div
-        class="inline-flex items-center justify-center rounded-2xl mb-4"
-        style="width: 48px; height: 48px; background-color: #0f172a"
-      >
-        <i class="pi pi-th-large" style="color: #ffffff; font-size: 18px" />
-      </div>
-      <div class="text-2xl font-bold mb-1" style="color: #0f172a">Flowdesk</div>
-      <p class="text-sm" style="color: #64748b">
-        {{ step === "account" ? "Tạo tài khoản mới" : "Tạo workspace đầu tiên" }}
+    <header class="mb-8">
+      <span class="fd-brand-mark !flex !w-10 !h-10 !text-xl mb-8" aria-hidden="true">F</span>
+      <h1 class="fd-serif text-3xl text-fd-ink">{{ step === "account" ? "Tạo tài khoản" : "Tạo workspace đầu tiên" }}</h1>
+      <p class="text-sm text-fd-muted mt-2">
+        {{ step === "account" ? "Bắt đầu quản lý đội ngũ và khách hàng trong vài phút." : "Workspace là nơi bạn quản lý chi nhánh, thành viên và khách hàng." }}
       </p>
-    </div>
+    </header>
 
-    <div class="px-8 pb-8">
+    <div>
       <form
         v-if="step === 'account'"
         class="flex flex-col gap-4"
         @submit.prevent="handleRegister"
       >
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Họ và tên</label>
+        <div class="fd-field">
+          <label class="fd-label">Họ và tên</label>
           <InputText
             v-model="accountForm.fullName"
             placeholder="Nguyễn Văn A"
             :invalid="!!accountErrors.fullName"
             fluid
           />
-          <small v-if="accountErrors.fullName" class="text-red-500">
+          <small v-if="accountErrors.fullName" class="fd-error">
             {{ accountErrors.fullName }}
           </small>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Email</label>
+        <div class="fd-field">
+          <label class="fd-label">Email</label>
           <InputText
             v-model="accountForm.email"
             type="email"
-            placeholder="email@example.com"
+            placeholder="ban@congty.vn"
             :invalid="!!accountErrors.email"
             fluid
           />
-          <small v-if="accountErrors.email" class="text-red-500">
+          <small v-if="accountErrors.email" class="fd-error">
             {{ accountErrors.email }}
           </small>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Mật khẩu</label>
+        <div class="fd-field">
+          <label class="fd-label">Mật khẩu</label>
           <Password
             v-model="accountForm.password"
             placeholder="Tối thiểu 6 ký tự"
@@ -56,7 +51,7 @@
             :invalid="!!accountErrors.password"
             fluid
           />
-          <small v-if="accountErrors.password" class="text-red-500">
+          <small v-if="accountErrors.password" class="fd-error">
             {{ accountErrors.password }}
           </small>
         </div>
@@ -67,10 +62,9 @@
 
         <Button
           type="submit"
-          label="Đăng ký"
+          label="Tạo tài khoản"
           :loading="loading"
           fluid
-          class="!px-5 !text-sm"
         />
       </form>
 
@@ -80,34 +74,34 @@
         @submit.prevent="handleCreateWorkspace"
       >
         <AppInlineAlert severity="success">
-          Tài khoản đã được tạo. Hãy tạo workspace để bắt đầu sử dụng Flowdesk.
+          Tài khoản đã được tạo. Hãy tạo workspace để bắt đầu sử dụng FlowDesk.
         </AppInlineAlert>
 
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Tên workspace</label>
+        <div class="fd-field">
+          <label class="fd-label">Tên workspace</label>
           <InputText
             v-model="workspaceForm.name"
             placeholder="Flowdesk Team"
             :invalid="!!workspaceErrors.name"
             fluid
           />
-          <small v-if="workspaceErrors.name" class="text-red-500">
+          <small v-if="workspaceErrors.name" class="fd-error">
             {{ workspaceErrors.name }}
           </small>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-surface-700">Slug</label>
+        <div class="fd-field">
+          <label class="fd-label">Slug</label>
           <InputText
             v-model="workspaceForm.slug"
             placeholder="flowdesk-team"
             :invalid="!!workspaceErrors.slug"
             fluid
           />
-          <small v-if="workspaceErrors.slug" class="text-red-500">
+          <small v-if="workspaceErrors.slug" class="fd-error">
             {{ workspaceErrors.slug }}
           </small>
-          <span v-else class="text-xs" style="color: #94a3b8">
+          <span v-else class="fd-hint">
             Slug chỉ gồm chữ thường, số và dấu gạch ngang.
           </span>
         </div>
@@ -121,16 +115,14 @@
           label="Tạo workspace"
           :loading="loading"
           fluid
-          class="!px-5 !text-sm"
         />
       </form>
 
-      <div v-if="step === 'account'" class="text-center mt-6 text-sm">
-        <span style="color: #64748b">Đã có tài khoản? </span>
+      <div v-if="step === 'account'" class="text-center mt-8 text-sm">
+        <span class="text-fd-muted">Đã có tài khoản? </span>
         <NuxtLink
           to="/login"
-          class="font-semibold hover:underline"
-          style="color: #0f172a"
+          class="fd-link"
         >
           Đăng nhập
         </NuxtLink>
