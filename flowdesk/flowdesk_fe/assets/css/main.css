@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════
-   Design tokens — FlowDesk "quiet luxury" · Sage
+   Design tokens — Lynvexa "quiet luxury" · Sage
    Màu lưu dạng kênh RGB ("r g b") để Tailwind dùng được /<alpha>.
    Dùng trong CSS: rgb(var(--fd-primary)) hoặc rgb(var(--fd-primary) / .5)
    ═══════════════════════════════════════════════════════════════ */
@@ -85,9 +85,10 @@
   --fd-font-serif: "Fraunces", "Playfair Display", Georgia, serif;
 
   /* Shell */
-  --fd-sidebar-w: 240px;
+  --fd-sidebar-w: 248px;
   --fd-sidebar-w-collapsed: 72px;
   --fd-topbar-h: 56px;
+  --fd-tabbar-h: 64px;
 
   color-scheme: light;
 }
@@ -164,7 +165,6 @@
     color: rgb(var(--fd-ink));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow: hidden;
   }
 
   button,
@@ -243,22 +243,55 @@
     background: rgb(var(--fd-bg));
   }
 
+  /* < 1024: drawer trái, ẩn ngoài màn hình (visibility để Tab không lọt vào) */
   .fd-sidebar {
-    position: relative;
+    position: fixed;
+    inset: 0 auto 0 0;
     z-index: 40;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    width: var(--fd-sidebar-w);
+    width: 280px;
+    max-width: calc(100vw - 48px);
     height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
     background: rgb(var(--fd-surface-subtle));
     border-right: 1px solid rgb(var(--fd-border));
+    transform: translateX(-100%);
+    visibility: hidden;
     transition: width var(--fd-dur-base) var(--fd-ease),
-      transform var(--fd-dur-base) var(--fd-ease);
+      transform var(--fd-dur-base) var(--fd-ease),
+      visibility var(--fd-dur-base) var(--fd-ease);
   }
 
-  .fd-sidebar--collapsed {
-    width: var(--fd-sidebar-w-collapsed);
+  .fd-sidebar--mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: var(--fd-shadow-lg);
+  }
+
+  /* 1024–1279: rail 72px cố định, mở rộng thành overlay 248px phủ lên nội dung */
+  @media (min-width: 1024px) {
+    .fd-sidebar {
+      width: var(--fd-sidebar-w);
+      max-width: none;
+      transform: none;
+      visibility: visible;
+    }
+    .fd-sidebar--rail {
+      width: var(--fd-sidebar-w-collapsed);
+    }
+  }
+
+  /* ≥ 1280: nằm trong luồng, đẩy nội dung */
+  @media (min-width: 1280px) {
+    .fd-sidebar {
+      position: relative;
+      inset: auto;
+      box-shadow: none;
+    }
   }
 
   .fd-sidebar__brand {
@@ -270,34 +303,9 @@
     flex-shrink: 0;
   }
 
-  .fd-sidebar--collapsed .fd-sidebar__brand {
+  .fd-sidebar--rail .fd-sidebar__brand {
     justify-content: center;
     padding: 0;
-  }
-
-  .fd-brand-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    border-radius: var(--fd-radius-md);
-    background: rgb(var(--fd-primary));
-    color: rgb(var(--fd-on-primary));
-    font-family: var(--fd-font-serif);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1;
-  }
-
-  .fd-brand-word {
-    font-family: var(--fd-font-serif);
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: rgb(var(--fd-ink));
-    white-space: nowrap;
   }
 
   .fd-sidebar__nav {
@@ -315,7 +323,7 @@
     padding: 12px 10px 6px;
   }
 
-  .fd-sidebar--collapsed .fd-sidebar__section {
+  .fd-sidebar--rail .fd-sidebar__section {
     display: none;
   }
 
@@ -369,12 +377,12 @@
     background: rgb(var(--fd-champagne));
   }
 
-  .fd-sidebar--collapsed .fd-nav-item {
+  .fd-sidebar--rail .fd-nav-item {
     justify-content: center;
     padding: 0;
   }
 
-  .fd-sidebar--collapsed .fd-nav-label {
+  .fd-sidebar--rail .fd-nav-label {
     display: none;
   }
 
@@ -395,7 +403,7 @@
     line-height: 1;
   }
 
-  .fd-sidebar--collapsed .fd-nav-badge {
+  .fd-sidebar--rail .fd-nav-badge {
     position: absolute;
     top: 4px;
     right: 6px;
@@ -432,13 +440,13 @@
     background: rgb(var(--fd-surface-sunken));
   }
 
-  .fd-sidebar--collapsed .fd-user-chip {
+  .fd-sidebar--rail .fd-user-chip {
     justify-content: center;
     padding: 6px 0;
   }
 
-  .fd-sidebar--collapsed .fd-user-chip__meta,
-  .fd-sidebar--collapsed .fd-user-chip__caret {
+  .fd-sidebar--rail .fd-user-chip__meta,
+  .fd-sidebar--rail .fd-user-chip__caret {
     display: none;
   }
 
@@ -459,12 +467,19 @@
     height: 100dvh;
   }
 
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .fd-main {
+      margin-left: var(--fd-sidebar-w-collapsed);
+    }
+  }
+
   .fd-topbar {
     display: flex;
     align-items: center;
-    gap: 12px;
-    height: var(--fd-topbar-h);
-    padding: 0 24px;
+    gap: 8px;
+    height: calc(var(--fd-topbar-h) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0
+      max(12px, env(safe-area-inset-left));
     flex-shrink: 0;
     background: rgb(var(--fd-bg));
     border-bottom: 1px solid rgb(var(--fd-border));
@@ -502,37 +517,165 @@
 
   .fd-page {
     min-height: 100%;
-    padding: 28px 32px 48px;
+    padding: 16px 16px 32px;
     max-width: 1440px;
     margin: 0 auto;
   }
 
-  @media (max-width: 1023px) {
+  @media (min-width: 768px) {
     .fd-page {
-      padding: 20px 20px 40px;
+      padding: 24px 24px 40px;
     }
     .fd-topbar {
-      padding: 0 16px;
+      gap: 12px;
+      padding-left: 24px;
+      padding-right: 24px;
     }
   }
 
-  @media (max-width: 767px) {
-    .fd-sidebar {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: 280px;
-      transform: translateX(-100%);
-      box-shadow: var(--fd-shadow-lg);
-    }
-    .fd-sidebar--mobile-open {
-      transform: translateX(0);
-    }
-    .fd-sidebar--collapsed {
-      width: 280px;
-    }
+  @media (min-width: 1024px) {
     .fd-page {
-      padding: 16px 16px 32px;
+      padding: 28px 32px 48px;
     }
+  }
+
+  /* ═══ Thanh điều hướng đáy (< 768) ═══ */
+  .fd-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    height: calc(var(--fd-tabbar-h) + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    background: rgb(var(--fd-surface));
+    border-top: 1px solid rgb(var(--fd-border));
+  }
+
+  .fd-tabbar__item {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--fd-ink-muted));
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--fd-dur-fast) var(--fd-ease);
+  }
+
+  .fd-tabbar__item > i {
+    font-size: 18px;
+  }
+
+  /* Nút "Thêm" chỉ có chữ ngắn — nhường bề ngang cho 4 mục chính ở 360px */
+  .fd-tabbar__item--more {
+    flex: 0 0 56px;
+  }
+
+  .fd-tabbar__item > span {
+    max-width: 100%;
+    padding: 0 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fd-tabbar__item--active {
+    color: rgb(var(--fd-primary));
+    font-weight: 600;
+  }
+
+  .fd-tabbar__item--active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 24px;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: rgb(var(--fd-champagne));
+    transform: translateX(-50%);
+  }
+
+  .fd-tabbar__badge {
+    position: absolute;
+    top: 8px;
+    left: calc(50% + 4px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: rgb(var(--fd-danger));
+    color: rgb(var(--fd-surface));
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    box-shadow: 0 0 0 2px rgb(var(--fd-surface));
+  }
+
+  /* Chừa chỗ cho thanh đáy để nội dung cuối trang không bị che */
+  .fd-shell--tabbar .fd-content-shell {
+    padding-bottom: calc(var(--fd-tabbar-h) + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .fd-tabbar {
+      display: none;
+    }
+    .fd-shell--tabbar .fd-content-shell {
+      padding-bottom: 0;
+    }
+  }
+
+  /* Bottom sheet "Thêm" */
+  .fd-sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--fd-radius-md);
+    background: transparent;
+    color: rgb(var(--fd-ink));
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .fd-sheet-item > i {
+    width: 20px;
+    font-size: 17px;
+    text-align: center;
+    color: rgb(var(--fd-ink-secondary));
+  }
+
+  .fd-sheet-item:hover,
+  .fd-sheet-item:active {
+    background: rgb(var(--fd-surface-subtle));
+  }
+
+  .fd-sheet-item--danger,
+  .fd-sheet-item--danger > i {
+    color: rgb(var(--fd-danger));
   }
 
   /* ═══ Nút icon (topbar, toolbar) ═══ */
@@ -1435,4 +1578,96 @@
 .p-button:not(.p-button-sm) .p-button-label,
 .p-menu-item-label {
   font-size: 14px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Responsive cho overlay (PrimeVue đặt vị trí/bề rộng bằng inline style,
+   nên các rule dưới đây cần !important để ghi đè)
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  /* Dialog → bottom sheet (trừ bảng lệnh nhanh) */
+  .p-dialog-mask:has(> .p-dialog:not(.fd-palette)) {
+    align-items: flex-end !important;
+    justify-content: stretch !important;
+  }
+
+  .p-dialog:not(.fd-palette) {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92dvh;
+    margin: 0 !important;
+    border-radius: var(--fd-radius-xl) var(--fd-radius-xl) 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Thanh nắm kéo trang trí ở đầu sheet */
+  .p-dialog:not(.fd-palette) .p-dialog-header {
+    position: relative;
+    padding-top: 22px;
+  }
+  .p-dialog:not(.fd-palette) .p-dialog-header::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgb(var(--fd-border-strong));
+    transform: translateX(-50%);
+  }
+
+  /* Nút đóng và nút hành động đủ lớn để chạm */
+  .p-dialog .p-dialog-close-button,
+  .p-drawer .p-drawer-close-button {
+    width: 44px;
+    height: 44px;
+  }
+  .p-dialog-footer .p-button {
+    min-height: 44px;
+    flex: 1;
+  }
+
+  /* iOS tự phóng to khi ô nhập < 16px */
+  input.p-inputtext,
+  textarea.p-textarea,
+  .p-select .p-select-label,
+  .p-multiselect .p-multiselect-label,
+  .p-datepicker-input {
+    font-size: 16px;
+  }
+
+  /* Toast: trên cùng, full bề ngang trừ lề 12px, dưới tai thỏ */
+  .fd-toast-host {
+    top: calc(12px + env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+/* Drawer phải: < 768 full màn, 768–1023 rộng 80%, ≥ 1024 rộng 520px */
+.p-drawer-right > .fd-drawer {
+  width: 100% !important;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 768px) {
+  .p-drawer-right > .fd-drawer {
+    width: 80% !important;
+  }
+}
+@media (min-width: 1024px) {
+  .p-drawer-right > .fd-drawer {
+    width: 520px !important;
+  }
+}
+
+/* Drawer đáy (sheet "Thêm" trên mobile) */
+.p-drawer-bottom > .fd-bottom-sheet {
+  height: auto !important;
+  max-height: 85dvh;
+  border-radius: var(--fd-radius-xl) var(--fd-radius-xl) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
 }

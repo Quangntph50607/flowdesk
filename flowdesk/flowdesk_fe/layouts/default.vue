@@ -1,10 +1,10 @@
 <template>
-  <div class="fd-shell">
-    <!-- Backdrop drawer mobile -->
+  <div :class="['fd-shell', showTabbar && 'fd-shell--tabbar']">
+    <!-- Lớp phủ khi sidebar là drawer (768–1023) hoặc overlay (1024–1279) -->
     <Transition name="fd-fade">
       <div
         v-if="ui.mobileOpen.value"
-        class="fd-sidebar-backdrop md:hidden"
+        class="fd-sidebar-backdrop xl:hidden"
         aria-hidden="true"
         @click="ui.mobileOpen.value = false"
       />
@@ -15,23 +15,24 @@
       id="fd-sidebar"
       :class="[
         'fd-sidebar',
-        ui.collapsed.value && 'fd-sidebar--collapsed',
+        isRail && 'fd-sidebar--rail',
         ui.mobileOpen.value && 'fd-sidebar--mobile-open',
       ]"
+      :aria-hidden="ui.viewport.value === 'mobile' ? 'true' : undefined"
       aria-label="Điều hướng chính"
     >
       <div class="fd-sidebar__brand">
         <NuxtLink
-          to="/dashboard"
+          :to="ROUTES.dashboard"
           class="flex items-center gap-2.5 no-underline min-w-0"
-          aria-label="FlowDesk — Tổng quan"
+          aria-label="Lynvexa — Tổng quan"
         >
-          <span class="fd-brand-mark">F</span>
-          <span v-if="!isRail" class="fd-brand-word">FlowDesk</span>
+          <AppLogoMark v-if="isRail" :size="32" />
+          <AppLogo v-else :height="36" :tagline="false" />
         </NuxtLink>
         <button
           type="button"
-          class="fd-icon-btn ml-auto md:hidden"
+          class="fd-icon-btn ml-auto lg:hidden"
           aria-label="Đóng menu"
           @click="ui.mobileOpen.value = false"
         >
@@ -65,15 +66,15 @@
       <div class="fd-sidebar__footer">
         <button
           type="button"
-          class="fd-icon-btn w-full mb-2 hidden md:inline-flex"
+          class="fd-icon-btn w-full mb-2 hidden lg:inline-flex"
           :class="isRail ? '' : 'justify-start gap-3 px-3'"
-          :aria-label="ui.collapsed.value ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'"
-          :aria-expanded="!ui.collapsed.value"
+          :aria-label="isRail ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'"
+          :aria-expanded="!isRail"
           aria-controls="fd-sidebar"
-          @click="ui.toggleCollapsed()"
+          @click="ui.toggleSidebar()"
         >
           <i
-            :class="ui.collapsed.value ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'"
+            :class="isRail ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'"
             aria-hidden="true"
           />
           <span v-if="!isRail" class="text-13 font-medium">Thu gọn</span>
@@ -145,9 +146,16 @@
     <!-- Khu vực chính -->
     <div class="fd-main">
       <header class="fd-topbar">
+        <NuxtLink
+          :to="ROUTES.dashboard"
+          class="fd-icon-btn md:hidden"
+          aria-label="Lynvexa — Tổng quan"
+        >
+          <AppLogoMark :size="28" />
+        </NuxtLink>
         <button
           type="button"
-          class="fd-icon-btn md:hidden -ml-2"
+          class="fd-icon-btn hidden md:inline-flex lg:hidden -ml-2"
           aria-label="Mở menu"
           aria-controls="fd-sidebar"
           :aria-expanded="ui.mobileOpen.value"
@@ -203,7 +211,7 @@
             <i :class="ui.theme.value === 'dark' ? 'pi pi-sun' : 'pi pi-moon'" />
           </button>
           <NuxtLink
-            to="/dashboard/chat"
+            :to="ROUTES.chat"
             class="fd-icon-btn"
             :aria-label="
               chatStore.globalUnread > 0
@@ -226,6 +234,88 @@
       </main>
     </div>
 
+    <!-- Thanh điều hướng đáy (< 768) -->
+    <nav v-if="showTabbar" class="fd-tabbar md:hidden" aria-label="Điều hướng chính">
+      <NuxtLink
+        v-for="item in tabItems"
+        :key="item.to"
+        :to="item.to"
+        :class="['fd-tabbar__item', isActive(item.to) && 'fd-tabbar__item--active']"
+        :aria-current="isActive(item.to) ? 'page' : undefined"
+      >
+        <i :class="item.icon" aria-hidden="true" />
+        <span>{{ item.short ?? item.label }}</span>
+        <span
+          v-if="item.badge && item.badge > 0"
+          class="fd-tabbar__badge"
+          :aria-label="`${item.badge} tin chưa đọc`"
+          >{{ item.badge > 99 ? "99+" : item.badge }}</span
+        >
+      </NuxtLink>
+      <button
+        type="button"
+        :class="['fd-tabbar__item fd-tabbar__item--more', (moreOpen || moreActive) && 'fd-tabbar__item--active']"
+        aria-haspopup="dialog"
+        :aria-expanded="moreOpen"
+        @click="moreOpen = true"
+      >
+        <i class="pi pi-ellipsis-h" aria-hidden="true" />
+        <span>Thêm</span>
+      </button>
+    </nav>
+
+    <Drawer
+      v-model:visible="moreOpen"
+      position="bottom"
+      header="Thêm"
+      class="fd-bottom-sheet"
+    >
+      <div class="flex items-center gap-3 pb-4 mb-2 border-b border-fd-border">
+        <span class="fd-avatar fd-avatar--lg !w-11 !h-11 !text-base">
+          <img
+            v-if="authStore.currentUser?.avatarUrl"
+            :src="authStore.currentUser.avatarUrl"
+            :alt="authStore.currentUser.fullName"
+          />
+          <template v-else>{{ userInitial }}</template>
+        </span>
+        <div class="min-w-0">
+          <p class="font-semibold text-sm truncate text-fd-ink">
+            {{ authStore.currentUser?.fullName }}
+          </p>
+          <p class="text-xs truncate text-fd-muted">{{ roleLabel }}</p>
+        </div>
+      </div>
+      <ul class="flex flex-col gap-1">
+        <li v-for="item in moreNavItems" :key="item.to">
+          <NuxtLink
+            :to="item.to"
+            class="fd-sheet-item"
+            :aria-current="isActive(item.to) ? 'page' : undefined"
+            @click="moreOpen = false"
+          >
+            <i :class="item.icon" aria-hidden="true" />{{ item.label }}
+          </NuxtLink>
+        </li>
+        <li>
+          <button type="button" class="fd-sheet-item" @click="openProfile">
+            <i class="pi pi-user" aria-hidden="true" />Thông tin cá nhân
+          </button>
+        </li>
+        <li>
+          <button type="button" class="fd-sheet-item" @click="ui.toggleTheme()">
+            <i :class="ui.theme.value === 'dark' ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true" />
+            {{ ui.theme.value === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối" }}
+          </button>
+        </li>
+        <li>
+          <button type="button" class="fd-sheet-item fd-sheet-item--danger" @click="authStore.logout()">
+            <i class="pi pi-sign-out" aria-hidden="true" />Đăng xuất
+          </button>
+        </li>
+      </ul>
+    </Drawer>
+
     <!-- Bảng lệnh nhanh (⌘K / Ctrl K) -->
     <Dialog
       v-model:visible="paletteOpen"
@@ -233,7 +323,7 @@
       :show-header="false"
       dismissable-mask
       position="top"
-      class="w-[min(560px,calc(100vw-32px))] !mt-24"
+      class="fd-palette w-[min(560px,calc(100vw-32px))] !mt-16 md:!mt-24"
       :pt="{ content: { class: '!p-0' } }"
       @show="onPaletteShow"
     >
@@ -287,7 +377,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted, nextTick } from "vue";
+import { computed, ref, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { useChatStore } from "../stores/chat";
@@ -302,24 +392,24 @@ const userMenu = ref();
 const showProfileDialog = ref(false);
 
 const navItems = computed(() => {
-  const items: { to: string; label: string; icon: string; badge?: number }[] = [
+  const items: { to: string; label: string; short?: string; icon: string; badge?: number }[] = [
     {
-      to: "/dashboard",
+      to: ROUTES.dashboard,
       label: "Tổng quan",
       icon: "pi pi-home",
     },
     {
-      to: "/dashboard/workspaces",
+      to: ROUTES.workspaces,
       label: "Workspace",
       icon: "pi pi-briefcase",
     },
     {
-      to: "/dashboard/customers",
+      to: ROUTES.customers,
       label: "Khách hàng",
       icon: "pi pi-id-card",
     },
     {
-      to: "/dashboard/chat",
+      to: ROUTES.chat,
       label: "Tin nhắn",
       icon: "pi pi-comments",
       badge: chatStore.globalUnread > 0 ? chatStore.globalUnread : undefined,
@@ -328,7 +418,7 @@ const navItems = computed(() => {
 
   if (authStore.isSuperAdmin) {
     items.push({
-      to: "/dashboard/users",
+      to: ROUTES.users,
       label: "Người dùng",
       icon: "pi pi-users",
     });
@@ -373,17 +463,39 @@ function toggleUserMenu(event: Event) {
 }
 
 function isActive(to: string) {
-  if (to === "/dashboard") return route.path === "/dashboard";
+  if (to === ROUTES.dashboard) return route.path === ROUTES.dashboard;
   if (to.includes("/customers")) return route.path.includes("/customers");
   return route.path.startsWith(to);
 }
 
-/* ── Giao diện: rail chỉ icon khi thu gọn ở desktop ── */
-const isRail = computed(() => ui.collapsed.value && !ui.mobileOpen.value);
+/* ── Giao diện responsive ── */
+const isRail = ui.isRail;
+
+/* Thanh đáy (< 768): 4 mục chính, phần còn lại vào sheet "Thêm" */
+const TAB_COUNT = 4;
+const tabItems = computed(() => navItems.value.slice(0, TAB_COUNT));
+const moreNavItems = computed(() => navItems.value.slice(TAB_COUNT));
+const moreActive = computed(() => moreNavItems.value.some((i) => isActive(i.to)));
+const moreOpen = ref(false);
+const showTabbar = computed(() => !ui.hideTabbar.value);
+
+function openProfile() {
+  moreOpen.value = false;
+  showProfileDialog.value = true;
+}
+
+// Đổi trang thì đóng drawer/overlay/sheet
+watch(
+  () => route.fullPath,
+  () => {
+    ui.mobileOpen.value = false;
+    moreOpen.value = false;
+  },
+);
 
 /* ── Breadcrumb suy ra từ đường dẫn ── */
 const segmentLabels: Record<string, string> = {
-  dashboard: "Tổng quan",
+  admin: "Tổng quan",
   workspaces: "Workspace",
   customers: "Khách hàng",
   chat: "Tin nhắn",
@@ -404,7 +516,7 @@ const crumbs = computed(() => {
       (prev === "branches" ? "Chi nhánh" : prev === "workspaces" ? "Chi tiết" : p);
     out.push({ label, to: acc });
   });
-  return out.length ? out : [{ label: "Tổng quan", to: "/dashboard" }];
+  return out.length ? out : [{ label: "Tổng quan", to: ROUTES.dashboard }];
 });
 
 /* ── Bảng lệnh nhanh ── */
@@ -465,6 +577,10 @@ function onPaletteShow() {
 }
 
 function onGlobalKey(e: KeyboardEvent) {
+  if (e.key === "Escape" && ui.mobileOpen.value) {
+    ui.mobileOpen.value = false;
+    return;
+  }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
     paletteOpen.value = !paletteOpen.value;

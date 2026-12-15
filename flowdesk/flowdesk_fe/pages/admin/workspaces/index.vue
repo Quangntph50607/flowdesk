@@ -45,7 +45,7 @@
           <Column field="name" header="Workspace" sortable>
             <template #body="{ data }">
               <NuxtLink
-                :to="`/dashboard/workspaces/${data.id}`"
+                :to="`/admin/workspaces/${data.id}`"
                 class="flex items-center gap-3 no-underline group"
               >
                 <span
@@ -97,7 +97,7 @@
                   severity="secondary"
                   aria-label="Xem chi tiết"
                   v-tooltip.top="'Xem chi tiết'"
-                  @click="navigateTo(`/dashboard/workspaces/${data.id}`)"
+                  @click="navigateTo(`/admin/workspaces/${data.id}`)"
                 />
                 <template v-if="authStore.isSuperAdmin">
                   <Button

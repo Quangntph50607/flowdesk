@@ -1,10 +1,10 @@
 <template>
   <div class="fd-auth-card">
     <header class="mb-8">
-      <span class="fd-brand-mark !flex !w-10 !h-10 !text-xl mb-8" aria-hidden="true">F</span>
+      <AppLogo :height="64" class="mb-10" />
       <h1 class="fd-serif text-3xl text-fd-ink">Tạo workspace</h1>
       <p class="text-sm text-fd-muted mt-2">
-        Bạn cần tạo workspace đầu tiên để tiếp tục vào FlowDesk.
+        Bạn cần tạo workspace đầu tiên để tiếp tục vào Lynvexa.
       </p>
     </header>
 
@@ -14,7 +14,7 @@
           <label class="fd-label">Tên workspace</label>
           <InputText
             v-model="form.name"
-            placeholder="Flowdesk Team"
+            placeholder="Lynvexa Team"
             :invalid="!!errors.name"
             fluid
           />
@@ -27,7 +27,7 @@
           <label class="fd-label">Slug</label>
           <InputText
             v-model="form.slug"
-            placeholder="flowdesk-team"
+            placeholder="lynvexa-team"
             :invalid="!!errors.slug"
             fluid
           />
@@ -126,7 +126,7 @@ async function handleCreateWorkspace() {
       slug: form.slug.trim(),
     });
     await authStore.fetchMe();
-    await router.push("/dashboard");
+    await router.push(ROUTES.dashboard);
   } catch (err: any) {
     errorMsg.value = err.response?.data?.message || "Tạo workspace thất bại";
   } finally {

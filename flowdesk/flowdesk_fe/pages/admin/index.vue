@@ -185,7 +185,7 @@ const stats = [
 const quickLinks = computed(() => {
   const links = [
     {
-      to: "/dashboard/workspaces",
+      to: ROUTES.workspaces,
       label: "Workspace",
       desc: "Quản lý và tạo workspace mới",
       icon: "pi pi-briefcase",
@@ -193,7 +193,7 @@ const quickLinks = computed(() => {
       color: "rgb(var(--fd-primary))",
     },
     {
-      to: "/dashboard/customers",
+      to: ROUTES.customers,
       label: "Khách hàng",
       desc: "Theo dõi và chăm sóc khách hàng",
       icon: "pi pi-id-card",
@@ -201,7 +201,7 @@ const quickLinks = computed(() => {
       color: "rgb(var(--fd-info))",
     },
     {
-      to: "/dashboard/chat",
+      to: ROUTES.chat,
       label: "Tin nhắn",
       desc: "Trao đổi nội bộ theo thời gian thực",
       icon: "pi pi-comments",
@@ -211,7 +211,7 @@ const quickLinks = computed(() => {
   ];
   if (authStore.isSuperAdmin) {
     links.push({
-      to: "/dashboard/users",
+      to: ROUTES.users,
       label: "Người dùng",
       desc: "Quản lý người dùng hệ thống",
       icon: "pi pi-users",

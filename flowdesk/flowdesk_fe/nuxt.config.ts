@@ -7,8 +7,14 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "vi" },
-      title: "FlowDesk",
+      title: "Lynvexa",
+      meta: [
+        // viewport-fit=cover để env(safe-area-inset-*) có giá trị trên iPhone
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+        { name: "theme-color", content: "#F5F7F2" },
+      ],
       link: [
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
       ],
@@ -21,6 +27,15 @@ export default defineNuxtConfig({
         },
       ],
     },
+  },
+
+  // Đường dẫn cũ (trước khi gom khu quản trị vào /admin) — giữ cho bookmark/link cũ
+  routeRules: {
+    "/dashboard": { redirect: "/admin" },
+    "/dashboard/**": { redirect: "/admin/**" },
+    "/login": { redirect: "/admin/login" },
+    "/register": { redirect: "/admin/register" },
+    "/setup-workspace": { redirect: "/admin/setup-workspace" },
   },
 
   modules: ["@nuxtjs/tailwindcss", "@primevue/nuxt-module", "@pinia/nuxt"],

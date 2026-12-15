@@ -9,43 +9,46 @@ export const useApi = () => {
     headers: { "Content-Type": "application/json" },
   });
 
-  // Đính kèm access token vào mọi request
-  api.interceptors.request.use((req) => {
-    const token = useAccessTokenCookie();
-    if (token.value) {
-      req.headers.Authorization = `Bearer ${token.value}`;
+  // Đính kèm access token vào mọi request.
+  // Trên trình duyệt: token hết hạn thì refresh TRƯỚC khi gửi (backend trả 403
+  // cho token hết hạn nên không thể chờ lỗi 401 mới refresh).
+  api.interceptors.request.use(async (req) => {
+    let token = useAccessTokenCookie().value;
+    if (
+      import.meta.client &&
+      token &&
+      !req.url?.startsWith("/api/auth/") && // login/refresh/logout tự quản token
+      isAccessTokenExpired(token) &&
+      useRefreshTokenCookie().value
+    ) {
+      const refreshed = await refreshAuthTokens();
+      token = refreshed?.accessToken ?? null;
+    }
+    if (token) {
+      req.headers.Authorization = `Bearer ${token}`;
     }
     return req;
   });
 
-  // Tự refresh token khi 401
+  // 401: thử refresh một lần (dùng chung lệnh refresh, xem utils/authRefresh.ts)
   api.interceptors.response.use(
     (res) => res,
     async (error) => {
       const originalRequest = error.config;
-      if (error.response?.status === 401 && !originalRequest._retry) {
+      if (
+        import.meta.client &&
+        error.response?.status === 401 &&
+        originalRequest &&
+        !originalRequest._retry
+      ) {
         originalRequest._retry = true;
-        const refreshToken = useRefreshTokenCookie();
-        if (refreshToken.value) {
-          try {
-            const res = await axios.post(
-              `${config.public.apiBase}/api/auth/refresh`,
-              { refreshToken: refreshToken.value },
-            );
-            const newAccessToken = res.data.data.accessToken;
-            const newRefreshToken = res.data.data.refreshToken;
-            useAccessTokenCookie().value = newAccessToken;
-            useRefreshTokenCookie().value = newRefreshToken;
-            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-            return api(originalRequest);
-          } catch {
-            clearAuthCookies();
-            useAuthStore().user = null;
-          }
-        } else {
-          clearAuthCookies();
-          useAuthStore().user = null;
+        const refreshed = await refreshAuthTokens();
+        if (refreshed) {
+          originalRequest.headers.Authorization = `Bearer ${refreshed.accessToken}`;
+          return api(originalRequest);
         }
+        clearAuthCookies();
+        useAuthStore().user = null;
       }
       return Promise.reject(error);
     },

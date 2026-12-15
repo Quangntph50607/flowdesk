@@ -1,7 +1,7 @@
 <template>
   <div class="fd-auth-card">
     <header class="mb-8">
-      <span class="fd-brand-mark !flex !w-10 !h-10 !text-xl mb-8" aria-hidden="true">F</span>
+      <AppLogo :height="64" class="mb-10" />
       <h1 class="fd-serif text-3xl text-fd-ink">{{ step === "account" ? "Tạo tài khoản" : "Tạo workspace đầu tiên" }}</h1>
       <p class="text-sm text-fd-muted mt-2">
         {{ step === "account" ? "Bắt đầu quản lý đội ngũ và khách hàng trong vài phút." : "Workspace là nơi bạn quản lý chi nhánh, thành viên và khách hàng." }}
@@ -74,14 +74,14 @@
         @submit.prevent="handleCreateWorkspace"
       >
         <AppInlineAlert severity="success">
-          Tài khoản đã được tạo. Hãy tạo workspace để bắt đầu sử dụng FlowDesk.
+          Tài khoản đã được tạo. Hãy tạo workspace để bắt đầu sử dụng Lynvexa.
         </AppInlineAlert>
 
         <div class="fd-field">
           <label class="fd-label">Tên workspace</label>
           <InputText
             v-model="workspaceForm.name"
-            placeholder="Flowdesk Team"
+            placeholder="Lynvexa Team"
             :invalid="!!workspaceErrors.name"
             fluid
           />
@@ -94,7 +94,7 @@
           <label class="fd-label">Slug</label>
           <InputText
             v-model="workspaceForm.slug"
-            placeholder="flowdesk-team"
+            placeholder="lynvexa-team"
             :invalid="!!workspaceErrors.slug"
             fluid
           />
@@ -121,7 +121,7 @@
       <div v-if="step === 'account'" class="text-center mt-8 text-sm">
         <span class="text-fd-muted">Đã có tài khoản? </span>
         <NuxtLink
-          to="/login"
+          to="/admin/login"
           class="fd-link"
         >
           Đăng nhập
@@ -235,7 +235,7 @@ async function handleCreateWorkspace() {
       slug: workspaceForm.slug.trim(),
     });
     await authStore.fetchMe();
-    await router.push("/dashboard");
+    await router.push(ROUTES.dashboard);
   } catch (err: any) {
     errorMsg.value = err.response?.data?.message || "Tạo workspace thất bại";
   } finally {

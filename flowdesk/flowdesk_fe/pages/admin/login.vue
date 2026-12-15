@@ -1,7 +1,7 @@
 <template>
   <div class="fd-auth-card">
     <header class="mb-8">
-      <span class="fd-brand-mark !flex !w-10 !h-10 !text-xl mb-8" aria-hidden="true">F</span>
+      <AppLogo :height="64" class="mb-10" />
       <h1 class="fd-serif text-3xl text-fd-ink">Chào mừng trở lại</h1>
       <p class="text-sm text-fd-muted mt-2">
         Đăng nhập để tiếp tục làm việc cùng đội ngũ của bạn.
@@ -54,7 +54,7 @@
       <div class="text-center mt-8 text-sm">
         <span class="text-fd-muted">Chưa có tài khoản? </span>
         <NuxtLink
-          to="/register"
+          to="/admin/register"
           class="fd-link"
         >
           Đăng ký
@@ -96,7 +96,7 @@ async function handleLogin() {
   errorMsg.value = "";
   try {
     await authStore.login(form.email, form.password);
-    await router.push("/dashboard");
+    await router.push(ROUTES.dashboard);
   } catch (err: any) {
     errorMsg.value =
       err.response?.data?.message || "Email hoặc mật khẩu không đúng";

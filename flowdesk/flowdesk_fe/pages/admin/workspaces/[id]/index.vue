@@ -11,7 +11,7 @@
         icon="pi pi-id-card"
         severity="secondary"
         outlined
-        @click="navigateTo(`/dashboard/customers`)"
+        @click="navigateTo(`/admin/customers`)"
       />
       <Button
         v-if="canManage"
@@ -105,7 +105,7 @@
                 class="group flex items-center gap-3 px-3 py-2 rounded-fd-md hover:bg-fd-subtle transition-colors duration-fast"
               >
                 <NuxtLink
-                  :to="`/dashboard/workspaces/${workspaceId}/branches/${b.id}`"
+                  :to="`/admin/workspaces/${workspaceId}/branches/${b.id}`"
                   class="flex-1 min-w-0 no-underline"
                 >
                   <span class="flex items-center gap-2">

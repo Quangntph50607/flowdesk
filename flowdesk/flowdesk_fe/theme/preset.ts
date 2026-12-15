@@ -2,7 +2,7 @@ import { definePreset } from "@primevue/themes";
 import Aura from "@primevue/themes/aura";
 
 /**
- * FlowDesk — "quiet luxury" · Sage
+ * Lynvexa — "quiet luxury" · Sage
  * Giá trị hex ở đây khớp với CSS variables trong assets/css/main.css.
  * PrimeVue cần giá trị tĩnh để sinh color-mix, nên preset giữ hex.
  */

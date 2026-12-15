@@ -3,17 +3,26 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const accessToken = useAccessTokenCookie();
   const refreshToken = useRefreshTokenCookie();
 
+  // Trên server: chỉ chặn khi không có token nào. Việc kiểm tra/refresh phiên
+  // chạy ở trình duyệt (middleware chạy lại khi hydrate) để tránh xoay vòng
+  // refresh token trong SSR — xem utils/authRefresh.ts.
+  if (import.meta.server) {
+    if (!accessToken.value && !refreshToken.value) return navigateTo(ROUTES.login);
+    return;
+  }
+
   if (!accessToken.value && refreshToken.value) {
     await authStore.refreshSession();
   }
 
-  if (!accessToken.value) {
-    return navigateTo("/login");
+  // Đọc lại cookie: refreshSession vừa có thể ghi token mới
+  if (!useAccessTokenCookie().value) {
+    return navigateTo(ROUTES.login);
   }
 
   if (!authStore.currentUser) {
     const fetched = await authStore.fetchMe();
-    if (!fetched && refreshToken.value) {
+    if (!fetched && useRefreshTokenCookie().value) {
       const refreshed = await authStore.refreshSession();
       if (refreshed) {
         await authStore.fetchMe();
@@ -22,17 +31,17 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   if (!authStore.currentUser) {
-    return navigateTo("/login");
+    return navigateTo(ROUTES.login);
   }
 
   const needsWorkspace =
     !authStore.isSuperAdmin && !authStore.hasWorkspaceAccess;
 
-  if (needsWorkspace && to.path !== "/setup-workspace") {
-    return navigateTo("/setup-workspace");
+  if (needsWorkspace && to.path !== ROUTES.setupWorkspace) {
+    return navigateTo(ROUTES.setupWorkspace);
   }
 
-  if (!needsWorkspace && to.path === "/setup-workspace") {
-    return navigateTo("/dashboard");
+  if (!needsWorkspace && to.path === ROUTES.setupWorkspace) {
+    return navigateTo(ROUTES.dashboard);
   }
 });
