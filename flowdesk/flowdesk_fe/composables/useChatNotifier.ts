@@ -33,7 +33,7 @@ export function useChatNotifier() {
 
   function isViewingRoom(roomId: number): boolean {
     return (
-      route.path.startsWith("/dashboard/chat") &&
+      route.path.startsWith(ROUTES.chat) &&
       chatStore.activeRoomId === roomId &&
       document.visibilityState === "visible"
     );
@@ -41,7 +41,7 @@ export function useChatNotifier() {
 
   function openRoom(event: any) {
     router.push({
-      path: "/dashboard/chat",
+      path: ROUTES.chat,
       query: { ws: String(event.workspaceId), room: String(event.roomId) },
     });
   }
@@ -66,7 +66,7 @@ export function useChatNotifier() {
     }
 
     // Đang ở trang chat thì sidebar đã hiện unread, không cần toast
-    if (!route.path.startsWith("/dashboard/chat")) {
+    if (!route.path.startsWith(ROUTES.chat)) {
       toast.add({ severity: "info", summary: title, detail: body, life: 4000 });
     }
   }

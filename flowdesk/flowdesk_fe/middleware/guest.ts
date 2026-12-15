@@ -1,4 +1,7 @@
 export default defineNuxtRouteMiddleware(async () => {
+  // Kiểm tra phiên ở trình duyệt (xem middleware/auth.ts, utils/authRefresh.ts)
+  if (import.meta.server) return;
+
   const authStore = useAuthStore();
   const accessToken = useAccessTokenCookie();
   const refreshToken = useRefreshTokenCookie();
@@ -22,9 +25,9 @@ export default defineNuxtRouteMiddleware(async () => {
       !authStore.isSuperAdmin &&
       !authStore.hasWorkspaceAccess
     ) {
-      return navigateTo("/setup-workspace");
+      return navigateTo(ROUTES.setupWorkspace);
     }
 
-    return navigateTo("/dashboard");
+    return navigateTo(ROUTES.dashboard);
   }
 });

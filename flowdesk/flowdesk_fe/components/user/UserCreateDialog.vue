@@ -16,7 +16,7 @@
         <InputText
           v-model="form.email"
           fluid
-          placeholder="example@flowdesk.vn"
+          placeholder="example@lynvexa.vn"
         />
       </div>
       <div class="flex flex-col gap-1">

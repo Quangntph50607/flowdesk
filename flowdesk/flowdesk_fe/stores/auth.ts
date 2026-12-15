@@ -129,24 +129,28 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async refreshSession() {
+      // Chỉ refresh trên trình duyệt (xem utils/authRefresh.ts); trên server giữ nguyên cookie
+      if (import.meta.server) return false;
+
       const refreshToken = useRefreshTokenCookie();
       if (!refreshToken.value) {
         return false;
       }
 
-      try {
-        const api = useApi();
-        const res = await api.post("/api/auth/refresh", {
-          refreshToken: refreshToken.value,
-        });
-        this.setSession(res.data.data);
-        await this.resolveAvatarUrl();
-        return true;
-      } catch {
+      // Dùng chung một lệnh refresh với interceptor của useApi
+      const refreshed = await refreshAuthTokens();
+      if (!refreshed) {
         clearAuthCookies();
         this.user = null;
         return false;
       }
+
+      if (refreshed.session) {
+        this.setSession(refreshed.session);
+        await this.resolveAvatarUrl();
+      }
+      // Token lấy lại từ tab khác: không kèm thông tin user — middleware sẽ gọi fetchMe
+      return true;
     },
 
     async logout() {
@@ -163,7 +167,7 @@ export const useAuthStore = defineStore("auth", {
       }
       clearAuthCookies();
       this.user = null;
-      await navigateTo("/login");
+      await navigateTo(ROUTES.login);
     },
   },
 });

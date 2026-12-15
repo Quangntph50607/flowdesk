@@ -141,7 +141,7 @@ const authStore = useAuthStore();
 const toast = useAppToast();
 
 onMounted(() => {
-  if (!authStore.isSuperAdmin) navigateTo("/dashboard");
+  if (!authStore.isSuperAdmin) navigateTo(ROUTES.dashboard);
 });
 
 const users = ref<any[]>([]);

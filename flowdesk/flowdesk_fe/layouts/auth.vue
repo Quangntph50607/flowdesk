@@ -4,7 +4,7 @@
     <main class="fd-auth-form-col">
       <slot />
       <p class="mt-12 text-center text-xs text-fd-muted">
-        © {{ year }} FlowDesk · Nền tảng làm việc cho doanh nghiệp
+        © {{ year }} Lynvexa · Nền tảng làm việc cho doanh nghiệp
       </p>
     </main>
 
@@ -44,9 +44,8 @@
         />
       </svg>
 
-      <div class="relative flex items-center gap-3">
-        <span class="fd-brand-mark fd-auth-art__mark">F</span>
-        <span class="fd-serif text-xl font-semibold">FlowDesk</span>
+      <div class="relative">
+        <AppLogo :height="52" tone="dark" />
       </div>
 
       <div class="relative max-w-md">
@@ -68,13 +67,5 @@ const year = new Date().getFullYear();
 <style scoped>
 .fd-auth-art__accent {
   stroke: rgb(var(--fd-champagne));
-}
-.fd-auth-art__mark {
-  background: rgb(var(--fd-on-primary));
-  color: rgb(var(--fd-primary));
-}
-:global(.dark) .fd-auth-art__mark {
-  background: rgb(var(--fd-primary));
-  color: rgb(var(--fd-on-primary));
 }
 </style>

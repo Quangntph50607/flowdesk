@@ -3,7 +3,7 @@
     v-model:visible="drawerVisible"
     position="right"
     :header="editingCustomer ? 'Sửa khách hàng' : 'Thêm khách hàng'"
-    class="!w-full md:!w-[560px]"
+    class="fd-drawer"
     :pt="{ content: { class: '!p-0 flex flex-col' } }"
   >
     <form class="flex flex-col flex-1 min-h-0" @submit.prevent="$emit('submit')">

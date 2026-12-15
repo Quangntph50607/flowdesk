@@ -22,7 +22,7 @@
       aria-label="Cấu trúc workspace"
     >
       <NuxtLink
-        :to="`/dashboard/workspaces/${workspaceId}`"
+        :to="`/admin/workspaces/${workspaceId}`"
         class="fd-badge fd-badge--neutral !h-7 !px-3 no-underline hover:border-fd-border-strong"
       >
         <i class="pi pi-briefcase text-[11px]" aria-hidden="true" />
